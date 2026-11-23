@@ -6,7 +6,7 @@
 
 | 条目 | 类型 | 作用 |
 | --- | --- | --- |
-| `codex-usage.ts` | 扩展 | `/codex-usage` 命令——在可滚动浮层中展示 Codex 订阅的 5 小时、7 天窗口剩余额度、重置时间及可用重置次数。 |
+| `codex-usage.ts` | 扩展 | `/codex-usage` 命令——在可滚动浮层中展示 Codex 订阅的 5 小时、7 天窗口剩余额度、重置时间及可用重置次数，也可消耗一次重置机会来重置额度。 |
 | `git-trailer.ts` | 扩展 | 拦截 `bash` 工具调用，在 `git commit` 的 message 底部自动追加 `Assisted-by: Pi / <modelName>` trailer。通过 `tool_call` 事件钩子实现。 |
 | `show-resources.ts` | 扩展 | `/resources` 命令——以渲染后的 markdown 表格列出所有扩展注册的 flag / command / tool / skill，在 overlay 浮层中展示，带 `customMessageBg` 底色。 |
 | `show-prompt.ts` | 扩展 | `/show-prompt` 命令——展示实际发给模型的完整系统提示词：优先取自 `before_provider_request` 的真实请求载荷（取不到时回退到 turn 开始时的快照、或首轮 LLM 调用前的实时状态），在可滚动的 markdown 浮层中查看，`y` 复制原文，并检查 pi-memory 块是否真的被注入；`/show-prompt tools` 展示捕获到的请求里的 `tools` 数组。两者均使用内存快照，不写入转储文件。 |
@@ -39,7 +39,9 @@ cd ~/firelink/pi-extensions
 
 安装并 `/reload` 后，在 pi 中运行 `/codex-usage`。使用前需通过 `/login` 登录 OpenAI Codex。命令从 `~/.pi/agent/auth.json` 读取现有 OAuth access token 和账户 ID，并发送到 `https://chatgpt.com/backend-api/wham/usage`；不会自动刷新凭证，过期后需重新登录。响应格式依赖该外部接口。
 
-用 ↑/↓ 或 PgUp/PgDn 滚动，Esc、Enter 或 `q` 关闭。查询过程中也可按 Esc 取消，请求超时时间为 15 秒。
+在终端浮层中，用 ↑/↓ 或 PgUp/PgDn 滚动，按 Esc、Enter 或 `q` 关闭。按 `r` 发起额度重置，按 `y` 确认发送，或在发送前按 Esc / `n` 取消。非终端界面只支持查询。
+
+重置成功会消耗一次重置机会。扩展向 `https://chatgpt.com/backend-api/wham/rate-limit-reset-credits/consume` 发送 POST 请求，显示结果后重新查询额度。请求在 15 秒后超时；按 Esc 可以停止等待，但不能撤销服务端已处理的重置。如果结果不确定，请关闭浮层并重新运行 `/codex-usage`，确认当前额度和剩余重置次数后再试。
 
 ## 工作原理
 

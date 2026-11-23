@@ -6,7 +6,7 @@ Personal [pi](https://github.com/earendil-works/pi-coding-agent) agent extension
 
 | Entry | Kind | What it does | [中文](README.zh-CN.md) |
 | --- | --- | --- | --- |
-| `codex-usage.ts` | extension | `/codex-usage` command — shows remaining Codex subscription quota for the 5-hour and 7-day windows, reset times, and available reset counts in a scrollable overlay. |
+| `codex-usage.ts` | extension | `/codex-usage` command — shows remaining Codex subscription quota for the 5-hour and 7-day windows, reset times, and available reset credits in a scrollable overlay, with an option to spend a credit to reset quota. |
 | `git-trailer.ts` | extension | Appends `Assisted-by: Pi / <modelName>` to `git commit` messages by intercepting `bash` tool calls via a `tool_call` hook. |
 | `show-resources.ts` | extension | `/resources` command — lists every extension's registered flag / command / tool / skill as a rendered markdown table in an overlay panel (with `customMessageBg` background). |
 | `show-prompt.ts` | extension | `/show-prompt` command — shows the system prompt exactly as sent to the model (captured from the `before_provider_request` payload; falls back to the turn-start snapshot, or live state before the session's first LLM call) in a scrollable Markdown overlay with `y` copy, and checks whether the pi-memory block made it into what was sent. `/show-prompt tools` shows the captured request's `tools` array. Both use in-memory snapshots without writing dump files. |
@@ -39,7 +39,9 @@ Then in pi:
 
 After setup and `/reload`, run `/codex-usage` in pi. Sign in to OpenAI Codex via `/login` first. The command reads the existing OAuth access token and account ID from `~/.pi/agent/auth.json` and sends them to `https://chatgpt.com/backend-api/wham/usage`; it does not refresh credentials automatically. If they expire, sign in again. The response format depends on this external endpoint.
 
-Use ↑/↓ or PgUp/PgDn to scroll, and Esc, Enter, or `q` to close. Esc also cancels a pending query; requests time out after 15 seconds.
+In the terminal overlay, use ↑/↓ or PgUp/PgDn to scroll, and Esc, Enter, or `q` to close. Press `r` to request a quota reset, then `y` to confirm or Esc/`n` to cancel before sending. Outside the terminal UI, the command only reports usage.
+
+A successful reset spends one reset credit. The extension posts to `https://chatgpt.com/backend-api/wham/rate-limit-reset-credits/consume`, shows the result, and queries usage again. Requests time out after 15 seconds. Esc can stop waiting for a request, but it cannot undo a reset the server has already processed. If the outcome is unclear, close and reopen `/codex-usage` to check the current quota and credits before retrying.
 
 ## How it works
 
