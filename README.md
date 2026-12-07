@@ -10,7 +10,6 @@ Personal [pi](https://github.com/earendil-works/pi-coding-agent) agent extension
 | `git-trailer.ts` | extension | Appends `Assisted-by: Pi / <modelName>` to `git commit` messages by intercepting `bash` tool calls via a `tool_call` hook. |
 | `show-resources.ts` | extension | `/resources` command — lists every extension's registered flag / command / tool / skill as a rendered markdown table in an overlay panel (with `customMessageBg` background). |
 | `show-prompt.ts` | extension | `/show-prompt` command — shows the system prompt exactly as sent to the model (captured from the `before_provider_request` payload; falls back to the turn-start snapshot, or live state before the session's first LLM call) in a scrollable Markdown overlay with `y` copy, and checks whether the pi-memory block made it into what was sent. `/show-prompt tools` shows the captured request's `tools` array. Both use in-memory snapshots without writing dump files. |
-| `pi-permission-system/` | config | Config directory for [`@gotgenes/pi-permission-system`](https://github.com/gotgenes/pi-packages) — `config.json` holds personal allow/ask/deny permission rules. Not self-authored code. |
 | `rainbow-editor.ts` | extension (not installed) | Highlights regex matches typed into the input editor with an animated rainbow shine. Patterns come from `rainbow-editor.json`. See [Why rainbow-editor is not installed](#why-rainbow-editor-is-not-installed) below. |
 
 ## Requirements
@@ -46,7 +45,7 @@ A successful reset spends one reset credit. The extension posts to `https://chat
 ## How it works
 
 - `setup.sh` is driven by a single `INSTALL` table at the top of the script that maps each repo entry to an install method: `symlink` (link into `~/.pi/agent/extensions/`), `pi-install` (register via `pi install` so it loads after `pi-open-tui`), `copy` (copy into `~/.pi/agent/`), or `skip` (kept in repo, not installed). To install a new extension, add a row; to stop installing one, set it to `skip`. There is no auto-scan of the repo.
-- pi scans `~/.pi/agent/extensions/` for `.ts` entry points and loads them as extensions. The `pi-permission-system/` directory is read by the `@gotgenes/pi-permission-system` package for its config.
+- pi scans `~/.pi/agent/extensions/` for `.ts` entry points and loads them as extensions.
 
 ## Why rainbow-editor is not installed
 
@@ -70,5 +69,4 @@ To remove it later: `pi uninstall ~/firelink/pi-extensions/rainbow-editor.ts` (a
 
 ## Notes
 
-- `pi-permission-system/config.json` contains personal permission rules (path patterns, deny/ask lists). If this repo is public, that exposes your directory layout and policy — consider making the repo private, or gitignoring the config and managing it per-machine.
 - Symlinks are absolute, so if you move the repo, re-run `./setup.sh` to refresh them.

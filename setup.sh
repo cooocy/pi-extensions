@@ -35,7 +35,6 @@ declare -A INSTALL=(
     [git-trailer.ts]=symlink
     [show-resources.ts]=symlink
     [show-prompt.ts]=symlink
-    [pi-permission-system]=symlink
     # rainbow-editor.ts conflicts with pi-open-tui (see README); left as opt-in.
     [rainbow-editor.ts]=skip
     # To enable rainbow-editor, comment the line above and use these instead:
