@@ -237,6 +237,12 @@ export default function (pi: ExtensionAPI) {
 				sourceInfo: SourceInfo;
 			}>;
 			const flagMap = gatherFlags(allTools, allCommands);
+			// getAllTools() also lists shipped built-ins that are not enabled in this session (and
+			// platform-specific ones such as powershell); getActiveTools() is what the model can call.
+			const activeTools = new Set(pi.getActiveTools());
+			const builtinTools = allTools.filter((t) => t.sourceInfo.source === "builtin");
+			const isShownTool = (t: { name: string; sourceInfo: SourceInfo }) =>
+				t.sourceInfo.source !== "builtin" || activeTools.has(t.name);
 
 			// ── group by source label ──
 			interface Entry {
@@ -251,16 +257,19 @@ export default function (pi: ExtensionAPI) {
 				return groups.get(label)!;
 			};
 
-			for (const t of allTools) ensure(sourceLabel(t.sourceInfo)).tools.push(t.name);
+			for (const t of allTools) {
+				if (!isShownTool(t)) continue;
+				ensure(sourceLabel(t.sourceInfo)).tools.push(t.name);
+			}
 			for (const c of allCommands) ensure(sourceLabel(c.sourceInfo)).commands.push(c.name);
 			for (const s of skills) ensure(sourceLabel(s.sourceInfo)).skills.push(s.name);
 			for (const [label, flags] of flagMap) ensure(label).flags.push(...flags);
 
 			// ── built-in tools (source === "builtin") ──
-			const builtins = allTools
-				.filter((t) => t.sourceInfo.source === "builtin")
-				.map((t) => t.name)
-				.sort();
+			const activeBuiltinCount = builtinTools.filter((t) => activeTools.has(t.name)).length;
+			const builtins = builtinTools
+				.map((t) => (activeTools.has(t.name) ? `${t.name} ✓` : `${t.name} ✗`))
+				.sort((a, b) => a.localeCompare(b));
 
 			// ── extension table rows ──
 			const sortedLabels = Array.from(groups.keys()).sort((a, b) => {
@@ -282,7 +291,7 @@ export default function (pi: ExtensionAPI) {
 				].join("|");
 			});
 
-			const totalTools = allTools.length;
+			const totalTools = allTools.filter(isShownTool).length;
 			const totalCmds = allCommands.length;
 			const totalSkills = skills.length;
 			const totalFlags = Array.from(flagMap.values()).reduce((n, f) => n + f.length, 0);
@@ -291,6 +300,8 @@ export default function (pi: ExtensionAPI) {
 				"## pi built-in tools",
 				"",
 				builtins.join(", "),
+				"",
+				`_✓ active in this session · ✗ shipped but not enabled · ${activeBuiltinCount}/${builtinTools.length} active_`,
 				"",
 				"## Extensions",
 				"",
