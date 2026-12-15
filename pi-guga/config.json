@@ -1,0 +1,22 @@
+{
+	"enabled": true,
+	"rightColumns": 0,
+	"bottomRows": 0,
+	"height": 4,
+	"animation": {
+		"speed": 1,
+		"minActionMs": 800
+	},
+	"idle": {
+		"randomActions": true,
+		"minIntervalSeconds": 30,
+		"maxIntervalSeconds": 90,
+		"sleepAfterSeconds": 300
+	},
+	"reactions": {
+		"success": true,
+		"error": true,
+		"waiting": true
+	},
+	"toolMapping": {}
+}

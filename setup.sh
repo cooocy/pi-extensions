@@ -33,6 +33,7 @@ AGENT_DIR="$HOME/.pi/agent"
 declare -A INSTALL=(
     [codex-usage.ts]=symlink
     [git-trailer.ts]=symlink
+    [pi-guga]=symlink
     [show-resources.ts]=symlink
     [show-prompt.ts]=symlink
     # rainbow-editor.ts conflicts with pi-open-tui (see README); left as opt-in.

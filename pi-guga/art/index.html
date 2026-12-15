@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咕嘎 · 动作图鉴</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#e5eff6; color:#202239; font:16px/1.5 system-ui,sans-serif }
+main { max-width:1240px; margin:auto; padding:5vh 4vw 8vh }
+header,nav,figure,figcaption { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header,figcaption { justify-content:space-between }
+h1 { margin:0; font-size:clamp(24px,4vw,44px); letter-spacing:-.04em }
+small,b { font: bold 13px ui-monospace,monospace; letter-spacing:.06em }
+b { color:#865016 }
+label,summary { cursor:pointer; font-weight:600 }
+input { accent-color:#624885 }
+section { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr)); margin:28px 0; gap:2px; background:#c0d1df; border:2px solid #c0d1df }
+figure { margin:0; background:#f7fbff; flex-direction:column; justify-content:space-between; padding:18px 12px }
+figcaption { width:100% }
+img { display:block; image-rendering:pixelated; width:100% }
+figure a { width:min(100%,192px); margin:auto }
+.still,main:has(#still:checked) .loop { display:none }
+main:has(#still:checked) .still { display:block }
+main:has(#tiny:checked) figure a { width:64px }
+main:has(#dark:checked) :is(figure,.strip) { background:#27283c; color:#f7fbff }
+main:has(#dark:checked) b { color:#ffc161 }
+summary { padding:12px 0 }
+.strip { display:grid; grid-template-columns:repeat(8,minmax(64px,1fr)); overflow-x:auto; background:#f7fbff; padding:12px 0 }
+h2 { font-size:16px; margin:24px 0 6px }
+</style>
+<main>
+  <header>
+    <div><small>GUGA / 64 × 64</small><h1>咕嘎 · 动作图鉴</h1></div>
+    <nav aria-label="预览设置">
+      <label><input id="dark" type="checkbox"> 深色底</label>
+      <label><input id="tiny" type="checkbox"> 原尺寸</label>
+      <label><input id="still" type="checkbox"> 只看首帧</label>
+    </nav>
+  </header>
+  <section aria-label="十组动作">
+    <figure>
+      <figcaption><strong>待机</strong><b>01</b></figcaption>
+      <a class="loop" href="loops/idle.svg"><img src="loops/idle.svg" alt="待机循环动画"></a>
+      <a class="still" href="frames/idle/01.svg"><img src="frames/idle/01.svg" alt="待机首帧"></a>
+      <small>idle · 2.955s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>思考</strong><b>02</b></figcaption>
+      <a class="loop" href="loops/thinking.svg"><img src="loops/thinking.svg" alt="思考循环动画"></a>
+      <a class="still" href="frames/thinking/01.svg"><img src="frames/thinking/01.svg" alt="思考首帧"></a>
+      <small>thinking · 1.605s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>阅读</strong><b>03</b></figcaption>
+      <a class="loop" href="loops/reading.svg"><img src="loops/reading.svg" alt="阅读循环动画"></a>
+      <a class="still" href="frames/reading/01.svg"><img src="frames/reading/01.svg" alt="阅读首帧"></a>
+      <small>reading · 1.59s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>敲键盘</strong><b>04</b></figcaption>
+      <a class="loop" href="loops/coding.svg"><img src="loops/coding.svg" alt="敲键盘循环动画"></a>
+      <a class="still" href="frames/coding/01.svg"><img src="frames/coding/01.svg" alt="敲键盘首帧"></a>
+      <small>coding · 0.7s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>搜索</strong><b>05</b></figcaption>
+      <a class="loop" href="loops/searching.svg"><img src="loops/searching.svg" alt="搜索循环动画"></a>
+      <a class="still" href="frames/searching/01.svg"><img src="frames/searching/01.svg" alt="搜索首帧"></a>
+      <small>searching · 1.8s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>跑步</strong><b>06</b></figcaption>
+      <a class="loop" href="loops/running.svg"><img src="loops/running.svg" alt="跑步循环动画"></a>
+      <a class="still" href="frames/running/01.svg"><img src="frames/running/01.svg" alt="跑步首帧"></a>
+      <small>running · 0.73s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>等你确认</strong><b>07</b></figcaption>
+      <a class="loop" href="loops/waiting.svg"><img src="loops/waiting.svg" alt="等你确认循环动画"></a>
+      <a class="still" href="frames/waiting/01.svg"><img src="frames/waiting/01.svg" alt="等你确认首帧"></a>
+      <small>waiting · 1.64s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>完成舞</strong><b>08</b></figcaption>
+      <a class="loop" href="loops/success.svg"><img src="loops/success.svg" alt="完成舞循环动画"></a>
+      <a class="still" href="frames/success/01.svg"><img src="frames/success/01.svg" alt="完成舞首帧"></a>
+      <small>success · 1.24s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>出错</strong><b>09</b></figcaption>
+      <a class="loop" href="loops/error.svg"><img src="loops/error.svg" alt="出错循环动画"></a>
+      <a class="still" href="frames/error/01.svg"><img src="frames/error/01.svg" alt="出错首帧"></a>
+      <small>error · 1.38s</small>
+    </figure>
+    <figure>
+      <figcaption><strong>打瞌睡</strong><b>10</b></figcaption>
+      <a class="loop" href="loops/sleeping.svg"><img src="loops/sleeping.svg" alt="打瞌睡循环动画"></a>
+      <a class="still" href="frames/sleeping/01.svg"><img src="frames/sleeping/01.svg" alt="打瞌睡首帧"></a>
+      <small>sleeping · 3.2s</small>
+    </figure>
+  </section>
+  <details>
+    <summary>逐帧对照 · 10 组 × 8 帧</summary>
+    <h2>待机</h2>
+    <div class="strip">
+      <a href="frames/idle/01.svg" title="620 ms"><img src="frames/idle/01.svg" alt="待机第 1 帧"></a>
+      <a href="frames/idle/02.svg" title="310 ms"><img src="frames/idle/02.svg" alt="待机第 2 帧"></a>
+      <a href="frames/idle/03.svg" title="300 ms"><img src="frames/idle/03.svg" alt="待机第 3 帧"></a>
+      <a href="frames/idle/04.svg" title="320 ms"><img src="frames/idle/04.svg" alt="待机第 4 帧"></a>
+      <a href="frames/idle/05.svg" title="480 ms"><img src="frames/idle/05.svg" alt="待机第 5 帧"></a>
+      <a href="frames/idle/06.svg" title="300 ms"><img src="frames/idle/06.svg" alt="待机第 6 帧"></a>
+      <a href="frames/idle/07.svg" title="105 ms"><img src="frames/idle/07.svg" alt="待机第 7 帧"></a>
+      <a href="frames/idle/08.svg" title="520 ms"><img src="frames/idle/08.svg" alt="待机第 8 帧"></a>
+    </div>
+    <h2>思考</h2>
+    <div class="strip">
+      <a href="frames/thinking/01.svg" title="240 ms"><img src="frames/thinking/01.svg" alt="思考第 1 帧"></a>
+      <a href="frames/thinking/02.svg" title="160 ms"><img src="frames/thinking/02.svg" alt="思考第 2 帧"></a>
+      <a href="frames/thinking/03.svg" title="180 ms"><img src="frames/thinking/03.svg" alt="思考第 3 帧"></a>
+      <a href="frames/thinking/04.svg" title="200 ms"><img src="frames/thinking/04.svg" alt="思考第 4 帧"></a>
+      <a href="frames/thinking/05.svg" title="260 ms"><img src="frames/thinking/05.svg" alt="思考第 5 帧"></a>
+      <a href="frames/thinking/06.svg" title="250 ms"><img src="frames/thinking/06.svg" alt="思考第 6 帧"></a>
+      <a href="frames/thinking/07.svg" title="105 ms"><img src="frames/thinking/07.svg" alt="思考第 7 帧"></a>
+      <a href="frames/thinking/08.svg" title="210 ms"><img src="frames/thinking/08.svg" alt="思考第 8 帧"></a>
+    </div>
+    <h2>阅读</h2>
+    <div class="strip">
+      <a href="frames/reading/01.svg" title="300 ms"><img src="frames/reading/01.svg" alt="阅读第 1 帧"></a>
+      <a href="frames/reading/02.svg" title="170 ms"><img src="frames/reading/02.svg" alt="阅读第 2 帧"></a>
+      <a href="frames/reading/03.svg" title="270 ms"><img src="frames/reading/03.svg" alt="阅读第 3 帧"></a>
+      <a href="frames/reading/04.svg" title="120 ms"><img src="frames/reading/04.svg" alt="阅读第 4 帧"></a>
+      <a href="frames/reading/05.svg" title="120 ms"><img src="frames/reading/05.svg" alt="阅读第 5 帧"></a>
+      <a href="frames/reading/06.svg" title="200 ms"><img src="frames/reading/06.svg" alt="阅读第 6 帧"></a>
+      <a href="frames/reading/07.svg" title="300 ms"><img src="frames/reading/07.svg" alt="阅读第 7 帧"></a>
+      <a href="frames/reading/08.svg" title="110 ms"><img src="frames/reading/08.svg" alt="阅读第 8 帧"></a>
+    </div>
+    <h2>敲键盘</h2>
+    <div class="strip">
+      <a href="frames/coding/01.svg" title="85 ms"><img src="frames/coding/01.svg" alt="敲键盘第 1 帧"></a>
+      <a href="frames/coding/02.svg" title="85 ms"><img src="frames/coding/02.svg" alt="敲键盘第 2 帧"></a>
+      <a href="frames/coding/03.svg" title="95 ms"><img src="frames/coding/03.svg" alt="敲键盘第 3 帧"></a>
+      <a href="frames/coding/04.svg" title="85 ms"><img src="frames/coding/04.svg" alt="敲键盘第 4 帧"></a>
+      <a href="frames/coding/05.svg" title="85 ms"><img src="frames/coding/05.svg" alt="敲键盘第 5 帧"></a>
+      <a href="frames/coding/06.svg" title="85 ms"><img src="frames/coding/06.svg" alt="敲键盘第 6 帧"></a>
+      <a href="frames/coding/07.svg" title="95 ms"><img src="frames/coding/07.svg" alt="敲键盘第 7 帧"></a>
+      <a href="frames/coding/08.svg" title="85 ms"><img src="frames/coding/08.svg" alt="敲键盘第 8 帧"></a>
+    </div>
+    <h2>搜索</h2>
+    <div class="strip">
+      <a href="frames/searching/01.svg" title="260 ms"><img src="frames/searching/01.svg" alt="搜索第 1 帧"></a>
+      <a href="frames/searching/02.svg" title="160 ms"><img src="frames/searching/02.svg" alt="搜索第 2 帧"></a>
+      <a href="frames/searching/03.svg" title="320 ms"><img src="frames/searching/03.svg" alt="搜索第 3 帧"></a>
+      <a href="frames/searching/04.svg" title="160 ms"><img src="frames/searching/04.svg" alt="搜索第 4 帧"></a>
+      <a href="frames/searching/05.svg" title="260 ms"><img src="frames/searching/05.svg" alt="搜索第 5 帧"></a>
+      <a href="frames/searching/06.svg" title="160 ms"><img src="frames/searching/06.svg" alt="搜索第 6 帧"></a>
+      <a href="frames/searching/07.svg" title="320 ms"><img src="frames/searching/07.svg" alt="搜索第 7 帧"></a>
+      <a href="frames/searching/08.svg" title="160 ms"><img src="frames/searching/08.svg" alt="搜索第 8 帧"></a>
+    </div>
+    <h2>跑步</h2>
+    <div class="strip">
+      <a href="frames/running/01.svg" title="95 ms"><img src="frames/running/01.svg" alt="跑步第 1 帧"></a>
+      <a href="frames/running/02.svg" title="85 ms"><img src="frames/running/02.svg" alt="跑步第 2 帧"></a>
+      <a href="frames/running/03.svg" title="100 ms"><img src="frames/running/03.svg" alt="跑步第 3 帧"></a>
+      <a href="frames/running/04.svg" title="85 ms"><img src="frames/running/04.svg" alt="跑步第 4 帧"></a>
+      <a href="frames/running/05.svg" title="95 ms"><img src="frames/running/05.svg" alt="跑步第 5 帧"></a>
+      <a href="frames/running/06.svg" title="85 ms"><img src="frames/running/06.svg" alt="跑步第 6 帧"></a>
+      <a href="frames/running/07.svg" title="100 ms"><img src="frames/running/07.svg" alt="跑步第 7 帧"></a>
+      <a href="frames/running/08.svg" title="85 ms"><img src="frames/running/08.svg" alt="跑步第 8 帧"></a>
+    </div>
+    <h2>等你确认</h2>
+    <div class="strip">
+      <a href="frames/waiting/01.svg" title="300 ms"><img src="frames/waiting/01.svg" alt="等你确认第 1 帧"></a>
+      <a href="frames/waiting/02.svg" title="180 ms"><img src="frames/waiting/02.svg" alt="等你确认第 2 帧"></a>
+      <a href="frames/waiting/03.svg" title="190 ms"><img src="frames/waiting/03.svg" alt="等你确认第 3 帧"></a>
+      <a href="frames/waiting/04.svg" title="180 ms"><img src="frames/waiting/04.svg" alt="等你确认第 4 帧"></a>
+      <a href="frames/waiting/05.svg" title="260 ms"><img src="frames/waiting/05.svg" alt="等你确认第 5 帧"></a>
+      <a href="frames/waiting/06.svg" title="110 ms"><img src="frames/waiting/06.svg" alt="等你确认第 6 帧"></a>
+      <a href="frames/waiting/07.svg" title="200 ms"><img src="frames/waiting/07.svg" alt="等你确认第 7 帧"></a>
+      <a href="frames/waiting/08.svg" title="220 ms"><img src="frames/waiting/08.svg" alt="等你确认第 8 帧"></a>
+    </div>
+    <h2>完成舞</h2>
+    <div class="strip">
+      <a href="frames/success/01.svg" title="180 ms"><img src="frames/success/01.svg" alt="完成舞第 1 帧"></a>
+      <a href="frames/success/02.svg" title="125 ms"><img src="frames/success/02.svg" alt="完成舞第 2 帧"></a>
+      <a href="frames/success/03.svg" title="180 ms"><img src="frames/success/03.svg" alt="完成舞第 3 帧"></a>
+      <a href="frames/success/04.svg" title="150 ms"><img src="frames/success/04.svg" alt="完成舞第 4 帧"></a>
+      <a href="frames/success/05.svg" title="135 ms"><img src="frames/success/05.svg" alt="完成舞第 5 帧"></a>
+      <a href="frames/success/06.svg" title="140 ms"><img src="frames/success/06.svg" alt="完成舞第 6 帧"></a>
+      <a href="frames/success/07.svg" title="180 ms"><img src="frames/success/07.svg" alt="完成舞第 7 帧"></a>
+      <a href="frames/success/08.svg" title="150 ms"><img src="frames/success/08.svg" alt="完成舞第 8 帧"></a>
+    </div>
+    <h2>出错</h2>
+    <div class="strip">
+      <a href="frames/error/01.svg" title="140 ms"><img src="frames/error/01.svg" alt="出错第 1 帧"></a>
+      <a href="frames/error/02.svg" title="110 ms"><img src="frames/error/02.svg" alt="出错第 2 帧"></a>
+      <a href="frames/error/03.svg" title="90 ms"><img src="frames/error/03.svg" alt="出错第 3 帧"></a>
+      <a href="frames/error/04.svg" title="90 ms"><img src="frames/error/04.svg" alt="出错第 4 帧"></a>
+      <a href="frames/error/05.svg" title="120 ms"><img src="frames/error/05.svg" alt="出错第 5 帧"></a>
+      <a href="frames/error/06.svg" title="190 ms"><img src="frames/error/06.svg" alt="出错第 6 帧"></a>
+      <a href="frames/error/07.svg" title="260 ms"><img src="frames/error/07.svg" alt="出错第 7 帧"></a>
+      <a href="frames/error/08.svg" title="380 ms"><img src="frames/error/08.svg" alt="出错第 8 帧"></a>
+    </div>
+    <h2>打瞌睡</h2>
+    <div class="strip">
+      <a href="frames/sleeping/01.svg" title="400 ms"><img src="frames/sleeping/01.svg" alt="打瞌睡第 1 帧"></a>
+      <a href="frames/sleeping/02.svg" title="400 ms"><img src="frames/sleeping/02.svg" alt="打瞌睡第 2 帧"></a>
+      <a href="frames/sleeping/03.svg" title="400 ms"><img src="frames/sleeping/03.svg" alt="打瞌睡第 3 帧"></a>
+      <a href="frames/sleeping/04.svg" title="400 ms"><img src="frames/sleeping/04.svg" alt="打瞌睡第 4 帧"></a>
+      <a href="frames/sleeping/05.svg" title="400 ms"><img src="frames/sleeping/05.svg" alt="打瞌睡第 5 帧"></a>
+      <a href="frames/sleeping/06.svg" title="400 ms"><img src="frames/sleeping/06.svg" alt="打瞌睡第 6 帧"></a>
+      <a href="frames/sleeping/07.svg" title="400 ms"><img src="frames/sleeping/07.svg" alt="打瞌睡第 7 帧"></a>
+      <a href="frames/sleeping/08.svg" title="400 ms"><img src="frames/sleeping/08.svg" alt="打瞌睡第 8 帧"></a>
+    </div>
+  </details>
+</main>
+</html>
