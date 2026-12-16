@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | `codex-usage.ts` | 扩展 | `/codex-usage` 命令——在可滚动浮层中展示 Codex 订阅的 5 小时、7 天窗口剩余额度、重置时间及可用重置次数，也可消耗一次重置机会来重置额度。 |
 | `git-trailer.ts` | 扩展 | 拦截 `bash` 工具调用，在 `git commit` 的 message 底部自动追加 `Assisted-by: Pi / <modelName>` trailer。通过 `tool_call` 事件钩子实现。 |
-| [`pi-guga/`](pi-guga/README.md) | 扩展 | 输入框上方的像素企鹅会随工具调用、等待确认和任务完成切换动作。需要支持 Kitty 图片协议的终端（如 Ghostty）。修改 [`config.json`](pi-guga/config.json) 后用 `/reload` 生效。 |
+| [`pi-guga/`](pi-guga/README.md) | 扩展 | 输入框上方的像素企鹅会随工具调用、等待确认和任务完成切换动作。需要支持 Kitty 图片协议的终端（如 Ghostty）。修改 `~/.pi/agent/pi-guga.json` 后用 `/reload` 生效。 |
 | `show-resources.ts` | 扩展 | `/resources` 命令——以渲染后的 markdown 表格列出所有扩展注册的 flag / command / tool / skill，在 overlay 浮层中展示，带 `customMessageBg` 底色。 |
 | `show-prompt.ts` | 扩展 | `/show-prompt` 命令——展示实际发给模型的完整系统提示词：优先取自 `before_provider_request` 的真实请求载荷（取不到时回退到 turn 开始时的快照、或首轮 LLM 调用前的实时状态），在可滚动的 markdown 浮层中查看，`y` 复制原文，并检查 pi-memory 块是否真的被注入；`/show-prompt tools` 展示捕获到的请求里的 `tools` 数组。两者均使用内存快照，不写入转储文件。 |
 | `rainbow-editor.ts` | 扩展（未安装） | 给输入框里匹配到的正则加彩虹流光高亮，正则来自 `rainbow-editor.json`。为何没装见下方[为什么 rainbow-editor 没装](#为什么-rainbow-editor-没装)。 |
@@ -45,7 +45,7 @@ cd ~/firelink/pi-extensions
 
 ## 工作原理
 
-- `setup.sh` 由脚本顶部的一张 `INSTALL` 表驱动，把每个 repo 条目映射到一种安装方式：`symlink`（软链到 `~/.pi/agent/extensions/`）、`pi-install`（经 `pi install` 注册进 `settings.json` 的 `packages`，从而排在 pi-open-tui 之后加载）、`copy`（拷贝到 `~/.pi/agent/`）、`skip`（留在 repo、不安装）。要装新扩展就加一行；要停装某个就设为 `skip`。没有对 repo 的自动扫描。
+- `setup.sh` 由脚本顶部的一张 `INSTALL` 表驱动，把每个 repo 条目映射到一种安装方式：`symlink`（软链到 `~/.pi/agent/extensions/`）、`pi-install`（经 `pi install` 注册进 `settings.json` 的 `packages`，从而排在 pi-open-tui 之后加载）、`copy`（复制到 `~/.pi/agent/`，可用 `copy:文件名` 指定目标名称，已有配置不覆盖）、`skip`（留在 repo、不安装）。要装新扩展就加一行；要停装某个就设为 `skip`。没有对 repo 的自动扫描。
 - pi 扫描 `~/.pi/agent/extensions/` 下的 `.ts` 入口作为扩展加载。
 
 ## 为什么 rainbow-editor 没装

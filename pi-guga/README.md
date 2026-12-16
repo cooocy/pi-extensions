@@ -16,7 +16,9 @@ pi -e ./pi-guga/index.ts
 
 ## 配置
 
-编辑本目录的 [config.json](./config.json)，在 Pi 中执行 `/reload`。只填写需要覆盖的字段即可，`{}` 表示全部使用默认值。不支持 JSON 注释、尾随逗号或设置命令。无效配置会提示错误并停止本次挂载，修正后再次 `/reload`。例如，左移 3 列、上移 1 行，关闭随机动作：
+编辑 `~/.pi/agent/pi-guga.json`，在 Pi 中执行 `/reload`。仓库里的 [config.example.json](./config.example.json) 只作模板。`setup.sh` 首次安装时复制模板，重复运行保留已有配置，不会自动合并模板更新。
+
+插件通过 Pi 的 `getAgentDir()` 定位个人配置。若使用 `--agent-dir` 或 `PI_CODING_AGENT_DIR`，请将 `pi-guga.json` 放入对应目录；`setup.sh` 默认只安装到 `~/.pi/agent/`。文件不存在时使用内置默认值，不会自动创建。只填写需要覆盖的字段即可，`{}` 表示全部使用默认值。不支持 JSON 注释、尾随逗号或设置命令。无效配置会提示错误并停止本次挂载，修正后再次 `/reload`。例如，左移 3 列、上移 1 行，关闭随机动作：
 
 ```json
 {

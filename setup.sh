@@ -8,7 +8,7 @@
 #   symlink     symlink into ~/.pi/agent/extensions/   (*.ts / *.js / dirs)
 #   pi-install  register via `pi install` into ~/.pi/agent/settings.json
 #               packages[] — loads AFTER pi-open-tui (local paths, no network)
-#   copy        copy into ~/.pi/agent/ (per-machine, not symlinked)
+#   copy        copy into ~/.pi/agent/ (copy:filename to rename, never overwrite)
 #   skip        keep in repo, do not install (cleans up any stale symlink)
 #
 # Add a row to install a new extension; set its value to `skip` to stop
@@ -34,6 +34,7 @@ declare -A INSTALL=(
     [codex-usage.ts]=symlink
     [git-trailer.ts]=symlink
     [pi-guga]=symlink
+    [pi-guga/config.example.json]=copy:pi-guga.json
     [show-resources.ts]=symlink
     [show-prompt.ts]=symlink
     # rainbow-editor.ts conflicts with pi-open-tui (see README); left as opt-in.
@@ -101,14 +102,18 @@ pi_install() {
 copy_config() {
     local name="$1"
     local src="$REPO_DIR/$name"
-    local dst="$AGENT_DIR/$name"
+    local target="$name"
+    if [[ "${INSTALL[$name]}" == copy:* ]]; then
+        target="${INSTALL[$name]#copy:}"
+    fi
+    local dst="$AGENT_DIR/$target"
 
     if [ -e "$dst" ] || [ -L "$dst" ]; then
-        echo "  ✓ $name (kept existing config)"
+        echo "  ✓ $target (kept existing config)"
         return 0
     fi
-    cp "$src" "$dst"
-    echo "  + $name (copied config)"
+    cp -n "$src" "$dst"
+    echo "  + $target (copied config)"
 }
 
 skip_item() {
@@ -129,7 +134,7 @@ dispatch_group() {
     local method="$1" label="$2" dest="$3"
     local names=() name src
     for name in "${!INSTALL[@]}"; do
-        if [[ "${INSTALL[$name]}" == "$method" ]]; then
+        if [[ "${INSTALL[$name]}" == "$method" || ( "$method" == copy && "${INSTALL[$name]}" == copy:* ) ]]; then
             names+=("$name")
         fi
     done

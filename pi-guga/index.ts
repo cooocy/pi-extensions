@@ -1,4 +1,5 @@
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { join } from "node:path";
+import { getAgentDir, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { allocateImageId, getCapabilities, getCellDimensions, renderImage } from "@earendil-works/pi-tui";
 import { loadConfig, type Config } from "./config.ts";
 import { createWidget } from "./widget.ts";
@@ -10,11 +11,12 @@ export default function guga(pi: ExtensionAPI) {
 
 	pi.on("session_start", (_event, ctx) => {
 		if (ctx.mode !== "tui") return;
+		const configPath = join(getAgentDir(), "pi-guga.json");
 		let config: Config;
 		try {
-			config = loadConfig();
+			config = loadConfig(configPath);
 		} catch (error) {
-			ctx.ui.notify(`pi-guga/config.json：${error instanceof Error ? error.message : String(error)}`, "error");
+			ctx.ui.notify(`${configPath}：${error instanceof Error ? error.message : String(error)}`, "error");
 			return;
 		}
 		if (!config.enabled) return;

@@ -24,7 +24,7 @@ function numberValue(value: unknown, path: string, fallback: number, rule: "posi
 }
 
 export function parseConfig(input: unknown) {
-	const config = object(input, "config.json");
+	const config = object(input, "pi-guga.json");
 	const animation = object(config.animation, "animation");
 	const idle = object(config.idle, "idle");
 	const reactions = object(config.reactions, "reactions");
@@ -65,6 +65,13 @@ export function parseConfig(input: unknown) {
 
 export type Config = ReturnType<typeof parseConfig>;
 
-export function loadConfig(json = readFileSync(new URL("./config.json", import.meta.url), "utf8")) {
+export function loadConfig(path: string) {
+	let json: string;
+	try {
+		json = readFileSync(path, "utf8");
+	} catch (error) {
+		if (error instanceof Error && "code" in error && error.code === "ENOENT") return parseConfig({});
+		throw error;
+	}
 	return parseConfig(JSON.parse(json));
 }

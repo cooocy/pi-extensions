@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { existsSync, mkdtempDisposableSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { loadConfig, parseConfig } from "../config.ts";
 
@@ -23,9 +26,20 @@ test("部分覆盖保留 false 和 0", () => {
 	assert.deepEqual(config.reactions, { success: false, error: true, waiting: true });
 });
 
+test("个人配置缺失时不写盘，重读时使用最新值并报告无效 JSON", (t) => {
+	const dir = mkdtempDisposableSync(join(tmpdir(), "pi-guga-"));
+	t.after(() => dir.remove());
+	const path = join(dir.path, "pi-guga.json");
+	assert.deepEqual(loadConfig(path), parseConfig({}));
+	assert.equal(existsSync(path), false);
+	writeFileSync(path, '{"height":6}');
+	assert.equal(loadConfig(path).height, 6);
+	writeFileSync(path, '{"enabled":}');
+	assert.throws(() => loadConfig(path), SyntaxError);
+});
+
 test("拒绝错误结构、越界配置和未知动作", () => {
-	assert.throws(() => loadConfig('{"enabled":}'), SyntaxError);
-	assert.throws(() => parseConfig(null), /config.json/);
+	assert.throws(() => parseConfig(null), /pi-guga\.json/);
 	assert.throws(() => parseConfig({ height: 0 }), /height/);
 	assert.throws(() => parseConfig({ bottomRows: -1 }), /bottomRows/);
 	assert.throws(() => parseConfig({ rightColumns: 0.5 }), /rightColumns/);
