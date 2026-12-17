@@ -15,7 +15,9 @@
 	},
 	"reactions": {
 		"success": true,
+		"successLoops": 3,
 		"error": true,
+		"errorLoops": 3,
 		"waiting": true
 	},
 	"toolMapping": {}

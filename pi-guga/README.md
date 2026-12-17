@@ -40,6 +40,7 @@ pi -e ./pi-guga/index.ts
 | `idle.minIntervalSeconds` / `idle.maxIntervalSeconds` | `30` / `90` | 随机动作间隔，正数，最小值不超过最大值 |
 | `idle.sleepAfterSeconds` | `300` | 正数；从开始待机或工作结束计算。随机动作不会推迟睡眠 |
 | `reactions.success` / `error` / `waiting` | 均为 `true` | 分别控制完成、错误、等待反馈，不改变任务、审批或随机动作 |
+| `reactions.successLoops` / `reactions.errorLoops` | 均为 `1` | 成功、错误反馈的总播放次数，必须为正整数。模板示例均为 `3`，不影响空闲摇摆 |
 | `toolMapping` | `{}` | 按工具名覆盖默认动作，值必须是下列动作 ID |
 
 ## 如何判断动作
@@ -49,7 +50,7 @@ pi -e ./pi-guga/index.ts
 - `reading`：`read`、`fetch_content`、`get_search_content`、`get_subagent_result`。
 - `coding`：`write`、`edit`、`codemode`。`searching`：`grep`、`find`、`ls`、`web_search`、`source_check`。`running`：`bash`、`subagent`。
 - `waiting`：`ask_user` 或 Pi 报告的阻塞交互。Pi 弹窗可能暂时遮挡宠物。等待结束后重新选择仍活动的工具，不回放旧动作。
-- `error`：工具错误短暂反馈，最终错误反馈一轮。`success`：只在 Pi 最终结算、未取消且最后的助手消息以 `stop` 结束时庆祝。它表示模型正常结束，不保证代码或测试成功。中断、截断或未知结果不庆祝。
+- `error`：工具错误和最终错误均按 `reactions.errorLoops` 播放。`success`：只在 Pi 最终结算、未取消且最后的助手消息以 `stop` 结束时庆祝。它表示模型正常结束，不保证代码或测试成功。中断、截断或未知结果不庆祝。
 
 并发时等待优先，随后是错误反馈、活动工具、一般工作状态。工具按调用 ID 跟踪，优先显示最近启动且没有活动子调用的工具。短调用可能只显示最近的动作。完成舞与空闲摇摆共用动画；如需只在任务完成时跳舞，可关闭 `idle.randomActions`。
 

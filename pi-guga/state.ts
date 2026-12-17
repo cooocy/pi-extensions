@@ -27,7 +27,7 @@ export class GugaState {
 	private holdUntil = 0;
 	private sleepAt = Infinity;
 	private randomAt = Infinity;
-	private feedback?: "success" | "error";
+	private feedback?: { action: "success" | "error"; remaining: number };
 	private idleAction?: Action;
 
 	constructor(config: Config, now: number, random = Math.random) {
@@ -84,7 +84,9 @@ export class GugaState {
 				break;
 			case "tool_execution_end":
 				if (!this.active.delete(event.toolCallId)) break;
-				if (event.isError && reactions.error) this.feedback = "error";
+				if (event.isError && reactions.error && this.feedback?.action !== "error") {
+					this.feedback = { action: "error", remaining: reactions.errorLoops };
+				}
 				if (!this.running && !this.active.size) this.rest(now);
 				break;
 			case "ui_prompt_start":
@@ -99,10 +101,12 @@ export class GugaState {
 				this.active.clear();
 				this.feedback = undefined;
 				if (!event.aborted && this.reason === "stop") {
-					if (reactions.success) this.feedback = "success";
+					if (reactions.success) this.feedback = { action: "success", remaining: reactions.successLoops };
 				} else {
 					this.holdUntil = 0;
-					if (!event.aborted && this.reason === "error" && reactions.error) this.feedback = "error";
+					if (!event.aborted && this.reason === "error" && reactions.error) {
+						this.feedback = { action: "error", remaining: reactions.errorLoops };
+					}
 				}
 				this.reason = "";
 				this.rest(now);
@@ -113,7 +117,10 @@ export class GugaState {
 	update(now: number, event?: Signal): number {
 		const player = this.player;
 		if (player.advance(now)) {
-			if (this.feedback === player.action) this.feedback = undefined;
+			if (this.feedback?.action === player.action) {
+				this.feedback.remaining--;
+				if (this.feedback.remaining === 0) this.feedback = undefined;
+			}
 			if (this.idleAction) {
 				this.idleAction = undefined;
 				this.scheduleRandom(now);
@@ -128,7 +135,7 @@ export class GugaState {
 			this.feedback = undefined;
 			this.holdUntil = 0;
 			player.play("waiting", now);
-		} else if (this.feedback === "error") {
+		} else if (this.feedback?.action === "error") {
 			this.holdUntil = 0;
 			player.play("error", now);
 		} else if (now < this.holdUntil && !(tool && player.action === "thinking")) {
@@ -140,7 +147,7 @@ export class GugaState {
 				player.play(target, now);
 				this.holdUntil = now + (tool ? this.config.animation.minActionMs : 500);
 			}
-		} else if (this.feedback === "success") {
+		} else if (this.feedback?.action === "success") {
 			player.play("success", now);
 		} else if (now >= this.sleepAt) {
 			this.idleAction = undefined;

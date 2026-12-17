@@ -86,6 +86,31 @@ test("工具错误只反馈一轮，不覆盖恢复后的成功结果", () => {
 	assert.equal(state.player.action, "idle");
 });
 
+test("成功和最终错误分别按配置次数播放", () => {
+	for (const [reason, action, loops] of [["stop", "success", 3], ["error", "error", 2]] as const) {
+		const state = running({ reactions: { successLoops: 3, errorLoops: 2 } });
+		state.update(500, { type: "assistant_end", reason });
+		state.update(501, { type: "agent_settled", aborted: false });
+		for (let i = 0; i < loops; i++) {
+			assert.equal(state.player.action, action);
+			finishCycle(state);
+		}
+		assert.equal(state.player.action, "idle");
+	}
+});
+
+test("连续工具错误不重置剩余播放次数", () => {
+	const state = running({ reactions: { errorLoops: 2 } });
+	state.update(1, start("a", "read"));
+	state.update(2, start("b", "edit"));
+	state.update(3, end("a", true));
+	finishCycle(state);
+	assert.equal(state.player.action, "error");
+	state.update(state.player.nextFrame - 1, end("b", true));
+	finishCycle(state);
+	assert.equal(state.player.action, "thinking");
+});
+
 test("重试前不结算，快速成功保留思考时间，下一任务抢占庆祝", () => {
 	const state = running();
 	state.update(10, { type: "assistant_end", reason: "error" });

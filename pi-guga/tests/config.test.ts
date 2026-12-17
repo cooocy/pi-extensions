@@ -23,7 +23,15 @@ test("部分覆盖保留 false 和 0", () => {
 	assert.equal(config.enabled, false);
 	assert.deepEqual(config.animation, { speed: 1, minActionMs: 0 });
 	assert.equal(config.idle.randomActions, false);
-	assert.deepEqual(config.reactions, { success: false, error: true, waiting: true });
+	assert.deepEqual(config.reactions, { success: false, successLoops: 1, error: true, errorLoops: 1, waiting: true });
+});
+
+test("反馈播放次数必须是正整数", () => {
+	for (const key of ["successLoops", "errorLoops"]) {
+		for (const value of [0, -1, 1.5, "3", true]) {
+			assert.throws(() => parseConfig({ reactions: { [key]: value } }), new RegExp(key));
+		}
+	}
 });
 
 test("个人配置缺失时不写盘，重读时使用最新值并报告无效 JSON", (t) => {

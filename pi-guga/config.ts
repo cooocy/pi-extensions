@@ -13,12 +13,12 @@ function flag(value: unknown, path: string) {
 	return value;
 }
 
-function numberValue(value: unknown, path: string, fallback: number, rule: "positive" | "integer" | "height" = "integer") {
+function numberValue(value: unknown, path: string, fallback: number, rule: "positive" | "integer" | "positiveInteger" = "integer") {
 	if (value === undefined) return fallback;
 	if (rule === "positive") {
 		if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) throw new Error(`${path} 必须是正数`);
-	} else if (typeof value !== "number" || !Number.isSafeInteger(value) || value < (rule === "height" ? 1 : 0)) {
-		throw new Error(`${path} 必须是${rule === "height" ? "正" : "非负"}整数`);
+	} else if (typeof value !== "number" || !Number.isSafeInteger(value) || value < (rule === "positiveInteger" ? 1 : 0)) {
+		throw new Error(`${path} 必须是${rule === "positiveInteger" ? "正" : "非负"}整数`);
 	}
 	return value;
 }
@@ -43,7 +43,7 @@ export function parseConfig(input: unknown) {
 		enabled: flag(config.enabled, "enabled"),
 		rightColumns: numberValue(config.rightColumns, "rightColumns", 0),
 		bottomRows: numberValue(config.bottomRows, "bottomRows", 0),
-		height: numberValue(config.height, "height", 4, "height"),
+		height: numberValue(config.height, "height", 4, "positiveInteger"),
 		animation: {
 			speed: numberValue(animation.speed, "animation.speed", 1, "positive"),
 			minActionMs: numberValue(animation.minActionMs, "animation.minActionMs", 800),
@@ -56,7 +56,9 @@ export function parseConfig(input: unknown) {
 		},
 		reactions: {
 			success: flag(reactions.success, "reactions.success"),
+			successLoops: numberValue(reactions.successLoops, "reactions.successLoops", 1, "positiveInteger"),
 			error: flag(reactions.error, "reactions.error"),
+			errorLoops: numberValue(reactions.errorLoops, "reactions.errorLoops", 1, "positiveInteger"),
 			waiting: flag(reactions.waiting, "reactions.waiting"),
 		},
 		toolMapping,
