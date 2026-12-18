@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { inflateSync } from "node:zlib";
 import { animations, Player } from "../animation.ts";
+import { interactions } from "../interaction.ts";
 
-test("十组资源保持原画时长，帧为 64×64 透明索引 PNG", () => {
+test("十九组资源保持原画时长，帧为 64×64 透明索引 PNG", () => {
 	const totals: Record<string, number> = {};
-	for (const [name, frames] of Object.entries(animations)) {
+	for (const [name, frames] of Object.entries({ ...animations, ...interactions })) {
 		totals[name] = 0;
 		for (const frame of frames) {
 			totals[name] += frame.duration;
@@ -24,6 +25,8 @@ test("十组资源保持原画时长，帧为 64×64 透明索引 PNG", () => {
 	assert.deepEqual(totals, {
 		idle: 2955, thinking: 1605, reading: 1590, coding: 700, searching: 1800,
 		running: 730, waiting: 1640, success: 1240, error: 1380, sleeping: 3200,
+		poke: 400, happy: 1200, excited: 1500, confused: 1200, annoyed: 1500,
+		dizzy: 1000, recover: 2000, faint: 5000, wakeup: 1500,
 	});
 });
 

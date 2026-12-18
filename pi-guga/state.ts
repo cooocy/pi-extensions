@@ -1,5 +1,6 @@
 import { Player, type Action } from "./animation.ts";
 import type { Config } from "./config.ts";
+import { Interaction } from "./interaction.ts";
 
 const tools = new Map<string, Action>([
 	["read", "reading"], ["fetch_content", "reading"], ["get_search_content", "reading"],
@@ -10,7 +11,7 @@ const tools = new Map<string, Action>([
 ]);
 
 export type Signal =
-	| { type: "agent_start" | "turn_start" | "ui_prompt_start" | "ui_prompt_end" }
+	| { type: "click" | "agent_start" | "turn_start" | "ui_prompt_start" | "ui_prompt_end" }
 	| { type: "assistant_end"; reason: string }
 	| { type: "tool_execution_start"; toolCallId: string; toolName: string; parentToolCallId?: string }
 	| { type: "tool_execution_end"; toolCallId: string; isError: boolean }
@@ -18,6 +19,16 @@ export type Signal =
 
 export class GugaState {
 	readonly player: Player;
+	private readonly interaction = new Interaction();
+
+	get frame() {
+		return this.interaction.frame ?? this.player.frame;
+	}
+
+	get canClick() {
+		return !this.feedback && this.player.action !== "waiting";
+	}
+
 	private readonly config: Config;
 	private readonly random: () => number;
 	private readonly active = new Map<string, { action: Action; parent?: string }>();
@@ -130,8 +141,19 @@ export class GugaState {
 		const tool = this.toolAction();
 		const busy = this.running || this.prompts > 0 || this.active.size > 0;
 		if (busy) this.idleAction = undefined;
+		const waiting = (this.prompts > 0 && this.config.reactions.waiting) || tool === "waiting";
+		const interaction = this.interaction;
+		if (waiting || this.feedback || event?.type === "agent_start" || event?.type === "agent_settled") {
+			interaction.reset();
+		} else {
+			if (interaction.expire(now) && !busy) this.rest(now);
+			if (event?.type === "click") {
+				interaction.click(now, player.action === "sleeping");
+				this.idleAction = undefined;
+			}
+		}
 		let deadline = Infinity;
-		if ((this.prompts && this.config.reactions.waiting) || tool === "waiting") {
+		if (waiting) {
 			this.feedback = undefined;
 			this.holdUntil = 0;
 			player.play("waiting", now);
@@ -149,6 +171,8 @@ export class GugaState {
 			}
 		} else if (this.feedback?.action === "success") {
 			player.play("success", now);
+		} else if (interaction.action) {
+			player.play("idle", now);
 		} else if (now >= this.sleepAt) {
 			this.idleAction = undefined;
 			player.play("sleeping", now);
@@ -160,6 +184,6 @@ export class GugaState {
 			player.play(this.idleAction ?? "idle", now);
 			deadline = this.idleAction ? this.sleepAt : Math.min(this.sleepAt, this.randomAt);
 		}
-		return Math.min(player.nextFrame, deadline);
+		return Math.min(player.nextFrame, deadline, interaction.advance(now));
 	}
 }

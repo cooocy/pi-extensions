@@ -1,6 +1,6 @@
 # Pi Guga
 
-一只在 Pi 输入框上方靠右显示的像素企鹅。只观察本地工作事件，不读取提示词或工具参数来判断动作，不调用模型，不注册工具、命令或快捷键。
+一只在 Pi 输入框上方靠右显示的像素企鹅。响应本地工作事件和 Fullscreen 图片点击，不读取提示词或工具参数来判断动作，不调用模型，不注册工具、命令或快捷键。
 
 ## 在 Ghostty 中临时加载
 
@@ -38,10 +38,27 @@ pi -e ./pi-guga/index.ts
 | `animation.minActionMs` | `800` | 普通工具动作最短展示毫秒数，非负整数；0 关闭工具防抖 |
 | `idle.randomActions` | `true` | 只在空闲时随机探头、歪头、看书或摇摆，权重为 40%、30%、20%、10% |
 | `idle.minIntervalSeconds` / `idle.maxIntervalSeconds` | `30` / `90` | 随机动作间隔，正数，最小值不超过最大值 |
-| `idle.sleepAfterSeconds` | `300` | 正数；从开始待机或工作结束计算。随机动作不会推迟睡眠 |
+| `idle.sleepAfterSeconds` | `300` | 正数；从开始待机、工作结束或空闲互动结束计算。随机动作不会推迟睡眠 |
 | `reactions.success` / `error` / `waiting` | 均为 `true` | 分别控制完成、错误、等待反馈，不改变任务、审批或随机动作 |
 | `reactions.successLoops` / `reactions.errorLoops` | 均为 `1` | 成功、错误反馈的总播放次数，必须为正整数。模板示例均为 `3`，不影响空闲摇摆 |
 | `toolMapping` | `{}` | 按工具名覆盖默认动作，值必须是下列动作 ID |
+
+## Fullscreen 点击互动
+
+开启 Pi 的 Fullscreen 和鼠标支持后，左键点击企鹅图片即可互动。按图片占用的终端单元格矩形判断，包含图片内部的透明边缘，不含左右和下方留白。拖动不计数，普通模式不接管鼠标。
+
+| 最近 3 秒点击次数 | 动作 |
+| --- | --- |
+| 1 | 被戳 `poke`；睡着时改为 `wakeup`，这一下也计数 |
+| 2–3 | 开心 `happy`；三下在 1 秒内完成则直接兴奋 |
+| 4–5 | 兴奋 `excited` |
+| 6–8 | 疑惑 `confused` |
+| 9–12 | 抗议 `annoyed` |
+| ≥13 | 头晕 `dizzy`，继续点击延长时间，不重播首帧 |
+
+停点 3 秒进入 2 秒的恢复动画 `recover`，恢复中再点又会头晕。从触发头晕的 13 下继续累计到 30 下会晕倒 `faint`，5 秒内点击无效。互动按实际时间播放，不受 `animation.speed` 影响。
+
+互动期间普通工具照常切换，结束后显示当前工作。新任务、结算（含取消）、等待和真实的错误或成功反馈会清空互动，等待和反馈期间不能戳。随机摇摆不算任务完成。空闲互动结束后重新计算休眠和随机动作时间。
 
 ## 如何判断动作
 
@@ -68,7 +85,7 @@ node scripts/generate-assets.mjs
 node --test tests/*.test.ts
 ```
 
-生成器只支持本项目的 64×64 纯色水平像素段 SVG，不是通用 SVG 转换器。它会重写 `assets/<动作>.ts`，将透明 PNG 以 Base64 嵌入模块，不另存 PNG。重新编码时压缩结果和调色板可能不同，请检查变更后再提交。新增动作还需在 `animation.ts` 注册并更新相关测试。只使用插件无需运行生成器。
+生成器只支持本项目的 64×64 纯色水平像素段 SVG，不是通用 SVG 转换器。它会重写 `assets/<动作>.ts`，将透明 PNG 以 Base64 嵌入模块，不另存 PNG。重新编码时压缩结果和调色板可能不同，请检查变更后再提交。新增工作动作在 `animation.ts` 注册，互动动作在 `interaction.ts` 注册并更新相关测试。只使用插件无需运行生成器。
 
 ## 验证
 
@@ -85,6 +102,7 @@ node --test pi-guga/tests/config.test.ts
 node --test pi-guga/tests/animation.test.ts
 node --test pi-guga/tests/state.test.ts
 node --test pi-guga/tests/widget.test.ts
+node --test pi-guga/tests/interaction.test.ts
 ```
 
 预期 `fail 0`。测试覆盖配置、PNG 解压与时长、状态转换、模拟终端的布局和清理，不等于 Ghostty 实测。
