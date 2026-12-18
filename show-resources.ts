@@ -24,6 +24,11 @@ interface SourceInfo {
 	baseDir?: string;
 }
 
+function localSourceLabel(path: string): string {
+	const file = basename(path);
+	return file === "index.ts" || file === "index.js" ? basename(dirname(path)) : file;
+}
+
 /** Extract a human-readable extension/package name from SourceInfo. */
 function sourceLabel(si: SourceInfo): string {
 	const { path, source } = si;
@@ -43,8 +48,7 @@ function sourceLabel(si: SourceInfo): string {
 		if (m) return m[1];
 	}
 
-	// local / temporary — use filename
-	return basename(path);
+	return localSourceLabel(path);
 }
 
 /** Read a file safely, returning "" on error. */
@@ -150,7 +154,7 @@ function gatherFlags(
 			const content = safeRead(file);
 			const flags = extractFlags(content);
 			if (flags.length > 0) {
-				const label = basename(file);
+				const label = localSourceLabel(file);
 				if (!result.has(label)) result.set(label, []);
 				result.get(label)!.push(...flags);
 			}
