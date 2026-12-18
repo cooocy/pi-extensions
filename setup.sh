@@ -33,6 +33,7 @@ AGENT_DIR="$HOME/.pi/agent"
 declare -A INSTALL=(
     [codex-usage.ts]=symlink
     [git-trailer.ts]=symlink
+    [pi-catin-memory]=symlink
     [pi-guga]=symlink
     [pi-guga/config.example.json]=copy:pi-guga.json
     [show-resources.ts]=symlink
