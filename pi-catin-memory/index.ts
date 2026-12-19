@@ -4,6 +4,9 @@ import { Type } from "typebox";
 import { MemorySession, memoryTypes, namePattern } from "./memory.ts";
 
 const nameSchema = Type.String({ pattern: namePattern });
+const readDescription = "Read complete Markdown memories by name in this working directory. Missing entries are marked.";
+const saveDescription = "Create or entirely replace one memory. Supply a one-line description and Markdown content without frontmatter.";
+const deleteDescription = "Delete one memory by exact name only when the user explicitly asks to forget it. No undo.";
 
 export default function catinMemory(pi: ExtensionAPI) {
 	const session = new MemorySession();
@@ -19,7 +22,8 @@ export default function catinMemory(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "memory_read",
 		label: "Read memories",
-		description: "Read complete Markdown memories by name in this working directory. Missing entries are marked.",
+		description: readDescription,
+		promptSnippet: readDescription,
 		parameters: Type.Object({ names: Type.Array(nameSchema, { minItems: 1 }) }, { additionalProperties: false }),
 		async execute(_id, { names }) {
 			const { text, missing } = session.read(names);
@@ -30,7 +34,8 @@ export default function catinMemory(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "memory_save",
 		label: "Save memory",
-		description: "Create or entirely replace one memory. Supply a one-line description and Markdown content without frontmatter.",
+		description: saveDescription,
+		promptSnippet: saveDescription,
 		parameters: Type.Object({
 			name: nameSchema,
 			type: StringEnum(memoryTypes),
@@ -46,7 +51,8 @@ export default function catinMemory(pi: ExtensionAPI) {
 	pi.registerTool({
 		name: "memory_delete",
 		label: "Delete memory",
-		description: "Delete one memory by exact name only when the user explicitly asks to forget it. No undo.",
+		description: deleteDescription,
+		promptSnippet: deleteDescription,
 		parameters: Type.Object({ name: nameSchema }, { additionalProperties: false }),
 		async execute(_id, { name }) {
 			session.delete(name);
