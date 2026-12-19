@@ -10,8 +10,8 @@
 
 ```text
 pi-catin-memory/
-├── package.json       # name: pi-catin-memory，private: true，type: module，pi.extensions: ["./index.ts"]
-├── index.ts           # 默认导出扩展工厂；注册工具、生命周期、提示词注入
+├── package.json       # name: pi-catin-memory，private: true，type: module，pi.extensions: ["./catin-memory.ts"]
+├── catin-memory.ts    # 默认导出扩展工厂；注册工具、生命周期、提示词注入
 ├── memory.ts          # 路径、编解码、文件操作、生成索引；不依赖 Pi 运行时
 ├── memory-prompt.md   # 第 5 节的英文规则，使用 UTF-8
 └── tests/memory.test.ts  # node:test，使用隔离的临时目录

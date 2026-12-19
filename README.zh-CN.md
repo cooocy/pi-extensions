@@ -56,7 +56,7 @@ cd ~/firelink/pi-extensions
 ## 工作原理
 
 - `setup.sh` 由脚本顶部的一张 `INSTALL` 表驱动，把每个 repo 条目映射到一种安装方式：`symlink`（软链到 `~/.pi/agent/extensions/`）、`pi-install`（经 `pi install` 注册进 `settings.json` 的 `packages`，从而排在 pi-open-tui 之后加载）、`copy`（复制到 `~/.pi/agent/`，可用 `copy:文件名` 指定目标名称，已有配置不覆盖）、`skip`（留在 repo、不安装）。要装新扩展就加一行；要停装某个就设为 `skip`。没有对 repo 的自动扫描。
-- pi 会加载 `~/.pi/agent/extensions/` 下的独立 `.ts` 文件和目录扩展。`pi-catin-memory/package.json` 通过 `pi.extensions` 指定 `./index.ts` 为入口。
+- pi 会加载 `~/.pi/agent/extensions/` 下的独立 `.ts` 文件和目录扩展。`pi-catin-memory/package.json` 通过 `pi.extensions` 指定 `./catin-memory.ts` 为入口。
 
 ## 为什么 rainbow-editor 没装
 

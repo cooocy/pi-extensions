@@ -1,9 +1,36 @@
 {
-	"name": "pi-catin-memory",
-	"private": true,
+	"name": "@cooocy/pi-catin-memory",
+	"version": "0.1.0",
+	"description": "Lightweight, directory-scoped memory for Pi. Local Markdown storage. No telemetry. No external database.",
+	"keywords": [
+		"pi-package",
+		"pi-extension",
+		"pi-coding-agent",
+		"memory",
+		"persistent-memory",
+		"markdown",
+		"local-first"
+	],
+	"author": "cooocy <cooocy@foxmail.com>",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cooocy/pi-extensions.git",
+		"directory": "pi-catin-memory"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"files": [
+		"catin-memory.ts",
+		"memory.ts",
+		"memory-prompt.md",
+		"README.zh-CN.md",
+		"CHANGELOG.md"
+	],
 	"type": "module",
 	"pi": {
-		"extensions": ["./index.ts"]
+		"extensions": ["./catin-memory.ts"]
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-ai": "*",

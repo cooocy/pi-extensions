@@ -56,7 +56,7 @@ A successful reset spends one reset credit. The extension posts to `https://chat
 ## How it works
 
 - `setup.sh` is driven by a single `INSTALL` table at the top of the script that maps each repo entry to an install method: `symlink` (link into `~/.pi/agent/extensions/`), `pi-install` (register via `pi install` so it loads after `pi-open-tui`), `copy` (copy into `~/.pi/agent/`, optionally `copy:filename` to rename without overwriting existing settings), or `skip` (kept in repo, not installed). To install a new extension, add a row; to stop installing one, set it to `skip`. There is no auto-scan of the repo.
-- pi loads standalone `.ts` files and extension directories under `~/.pi/agent/extensions/`. The `pi.extensions` field in `pi-catin-memory/package.json` points to `./index.ts`.
+- pi loads standalone `.ts` files and extension directories under `~/.pi/agent/extensions/`. The `pi.extensions` field in `pi-catin-memory/package.json` points to `./catin-memory.ts`.
 
 ## Why rainbow-editor is not installed
 
