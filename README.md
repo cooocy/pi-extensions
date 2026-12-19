@@ -11,7 +11,6 @@ Personal [pi](https://github.com/earendil-works/pi-coding-agent) agent extension
 | [`pi-catin-memory/`](#pi-catin-memory) | extension | Stores cross-session Markdown memories per working directory. Supports batch reads, full replacements and deletion by name. |
 | [`pi-guga/`](pi-guga/README.md) | extension | A pixel penguin above the editor reacts to tool calls, prompts and task completion. Requires Kitty graphics (e.g. Ghostty). Edit `~/.pi/agent/pi-guga.json` and run `/reload` to apply changes. |
 | `show-resources.ts` | extension | `/resources` command — lists every extension's registered flag / command / tool / skill as a rendered markdown table in an overlay panel (with `customMessageBg` background). |
-| `show-prompt.ts` | extension | `/show-prompt` command — shows the system prompt exactly as sent to the model (captured from the `before_provider_request` payload; falls back to the turn-start snapshot, or live state before the session's first LLM call) in a scrollable Markdown overlay with `y` copy, and checks whether the pi-memory block made it into what was sent. `/show-prompt tools` shows the captured request's `tools` array. Both use in-memory snapshots without writing dump files. |
 | `rainbow-editor.ts` | extension (not installed) | Highlights regex matches typed into the input editor with an animated rainbow shine. Patterns come from `rainbow-editor.json`. See [Why rainbow-editor is not installed](#why-rainbow-editor-is-not-installed) below. |
 
 ## Requirements
@@ -42,7 +41,7 @@ Installed by default. After `./setup.sh` and `/reload`, try “Remember that rev
 
 - The model can use `memory_save` to create or fully replace a named memory and `memory_read` to retrieve several in full. The prompt instructs the model to use `memory_delete` only when explicitly asked to forget something. There is no confirmation dialog, and deletion does not erase chat history.
 - Each memory is a Markdown file under `~/.pi/agent/pi-catin-memories/<encoded-working-directory>/` by default. Storage follows `PI_CODING_AGENT_DIR`. Subdirectories have their own memories; pi does not look up the Git root. Encoded paths can collide, so this is not a security boundary.
-- A nonempty index sends types, names and descriptions to the model, not bodies. Do not store sensitive information. Saves and deletes refresh the index on the next request. Use `/reload` after manual edits. Inspect `catin_memory` and, when present, `catin_memory_index` with `/show-prompt`.
+- A nonempty index sends types, names and descriptions to the model, not bodies. Do not store sensitive information. Saves and deletes refresh the index on the next request. Use `/reload` after manual edits. After sending a message, use `/export` to inspect `catin_memory` and, when present, `catin_memory_index` in the exported system prompt.
 
 To opt out, change `[pi-catin-memory]=symlink` to `[pi-catin-memory]=skip` in `setup.sh`, rerun the script and use `/reload`. This removes only the extension symlink pointing to this repo and keeps your memory files.
 

@@ -11,7 +11,6 @@
 | [`pi-catin-memory/`](#pi-catin-memory) | 扩展 | 按启动目录保存跨会话 Markdown 记忆，支持批量读取、整条替换和按名称删除。 |
 | [`pi-guga/`](pi-guga/README.md) | 扩展 | 输入框上方的像素企鹅会随工具调用、等待确认和任务完成切换动作。需要支持 Kitty 图片协议的终端（如 Ghostty）。修改 `~/.pi/agent/pi-guga.json` 后用 `/reload` 生效。 |
 | `show-resources.ts` | 扩展 | `/resources` 命令——以渲染后的 markdown 表格列出所有扩展注册的 flag / command / tool / skill，在 overlay 浮层中展示，带 `customMessageBg` 底色。 |
-| `show-prompt.ts` | 扩展 | `/show-prompt` 命令——展示实际发给模型的完整系统提示词：优先取自 `before_provider_request` 的真实请求载荷（取不到时回退到 turn 开始时的快照、或首轮 LLM 调用前的实时状态），在可滚动的 markdown 浮层中查看，`y` 复制原文，并检查 pi-memory 块是否真的被注入；`/show-prompt tools` 展示捕获到的请求里的 `tools` 数组。两者均使用内存快照，不写入转储文件。 |
 | `rainbow-editor.ts` | 扩展（未安装） | 给输入框里匹配到的正则加彩虹流光高亮，正则来自 `rainbow-editor.json`。为何没装见下方[为什么 rainbow-editor 没装](#为什么-rainbow-editor-没装)。 |
 
 ## 前置要求
@@ -42,7 +41,7 @@ cd ~/firelink/pi-extensions
 
 - 模型可按需调用 `memory_save` 新增或整条替换同名记忆，用 `memory_read` 批量读取全文。只有明确要求遗忘时才应调用 `memory_delete`；这是提示词约束，删除前不会再次确认，也不会清除历史对话。
 - 每条记忆对应一个 Markdown 文件，默认保存在 `~/.pi/agent/pi-catin-memories/<编码后的启动目录>/`。存储根目录跟随 `PI_CODING_AGENT_DIR`。子目录单独存储，不向上查找 Git 根目录。路径编码可能碰撞，不能用作安全隔离。
-- 非空索引会把类型、名称和摘要发给模型，不含正文。请勿保存敏感信息。保存或删除后，索引在下一次请求时刷新；手动修改文件后可用 `/reload` 刷新。用 `/show-prompt` 查看 `catin_memory` 规则和非空时的 `catin_memory_index`。
+- 非空索引会把类型、名称和摘要发给模型，不含正文。请勿保存敏感信息。保存或删除后，索引在下一次请求时刷新；手动修改文件后可用 `/reload` 刷新。发送消息后，用 `/export` 导出会话，在系统提示词中查看 `catin_memory` 规则和非空时的 `catin_memory_index`。
 
 如不想启用，把 `setup.sh` 中的 `[pi-catin-memory]=symlink` 改为 `[pi-catin-memory]=skip`，重新运行脚本并执行 `/reload`。这只会移除指向本仓库的扩展软链，保留记忆文件。
 

@@ -37,7 +37,6 @@ declare -A INSTALL=(
     [pi-guga]=symlink
     [pi-guga/config.example.json]=copy:pi-guga.json
     [show-resources.ts]=symlink
-    [show-prompt.ts]=symlink
     # rainbow-editor.ts conflicts with pi-open-tui (see README); left as opt-in.
     [rainbow-editor.ts]=skip
     # To enable rainbow-editor, comment the line above and use these instead:

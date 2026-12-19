@@ -107,24 +107,24 @@ git status --short --untracked-files=all
 
 ### 手工验收（同一终端逐步执行）
 
-使用新的临时 cwd，不改 Pi 的 agent 配置。下列操作会在 agent 目录中生成该临时 cwd 对应的记忆目录；只使用虚构测试信息。通过 `-e` 临时加载，若已加载 `show-prompt.ts` 则不要重复指定该扩展。
+使用新的临时 cwd，不改 Pi 的 agent 配置。下列操作会在 agent 目录中生成该临时 cwd 对应的记忆目录；只使用虚构测试信息。通过 `-e` 临时加载记忆扩展。
 
 ```sh
 repo="$PWD"
 trial="$(mktemp -d)"
 mkdir "$trial/child"
 cd "$trial"
-pi -e "$repo/pi-catin-memory" -e "$repo/show-prompt.ts"
+pi -e "$repo/pi-catin-memory"
 ```
 
-- 首次发一条普通消息，使用 `/show-prompt` 检查 `catin_memory` 存在、无空索引；`/show-prompt tools` 检查仅新增三个记忆工具。以实际段内容为准，不依赖其他插件的提示标记。
+- 首次发一条普通消息，使用 `/export` 导出会话，在 System Prompt 中检查 `catin_memory` 存在、无空索引；在 Available Tools 中检查仅新增三个记忆工具。以实际段内容为准，不依赖其他插件的提示标记。
 - 明确要求保存两条无敏感信息的测试记忆 `trial-fruit` 和 `trial-style`，指定一段仅在正文出现的文字。检查文件名、四个字段、时间及无 `memory-index.md`。下次请求后检查索引只含摘要，不含正文。让模型一次读取两个名称和一个缺失项，检查顺序和部分成功。
 - 更新同一名称的正文和摘要，确认单文件覆盖，下一次请求看到新摘要。退出后在同一终端执行下面的第一条 Pi 命令，确认新会话可召回；退出后执行第二条确认子目录看不到父目录索引。
 
 ```sh
-pi -e "$repo/pi-catin-memory" -e "$repo/show-prompt.ts"
-(cd "$trial/child" && pi -e "$repo/pi-catin-memory" -e "$repo/show-prompt.ts")
-pi -e "$repo/pi-catin-memory" -e "$repo/show-prompt.ts"
+pi -e "$repo/pi-catin-memory"
+(cd "$trial/child" && pi -e "$repo/pi-catin-memory")
+pi -e "$repo/pi-catin-memory"
 ```
 
 - 回到父目录的 Pi 会话，明确要求忘记这两条测试记忆，确认逐条删除、下一次请求无索引段，`/reload` 后也不恢复。退出后在终端执行 `cd "$repo"`。不要对真实记忆做破坏性验证。若出现错误，仅分享脱敏后的工具结果与相关段，不发送完整系统提示词或私有记忆。
