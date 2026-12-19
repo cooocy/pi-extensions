@@ -1,83 +1,131 @@
-# pi-extensions
+<p align="center">
+  <img src="pi-guga/art/loops/coding.svg" width="112" alt="正在写代码的咕嘎">
+  <img src="pi-catin-memory/assets/catin.svg" width="130" alt="抱着笔记本的 Catin">
+</p>
 
-个人的 [pi](https://github.com/earendil-works/pi-coding-agent) agent 扩展集合。`setup.sh` 按其 `INSTALL` 表安装各条目（大部分软链到 `~/.pi/agent/extensions/`）；pi 在启动时（或 `/reload` 后）自动加载。
+<h1 align="center">Pi Extensions</h1>
 
-## 内容
+<p align="center">咕嘎陪你写代码，Catin 记住项目习惯，Codex 额度随时可查。</p>
 
-| 条目 | 类型 | 作用 |
-| --- | --- | --- |
-| `codex-usage.ts` | 扩展 | `/codex-usage` 命令——在可滚动浮层中展示 Codex 订阅的 5 小时、7 天窗口剩余额度、重置时间及可用重置次数，也可消耗一次重置机会来重置额度。 |
-| `git-trailer.ts` | 扩展 | 拦截 `bash` 工具调用，在 `git commit` 的 message 底部自动追加 `Assisted-by: Pi / <modelName>` trailer。通过 `tool_call` 事件钩子实现。 |
-| [`pi-catin-memory/`](#pi-catin-memory) | 扩展 | 按启动目录保存跨会话 Markdown 记忆，支持批量读取、整条替换和按名称删除。 |
-| [`pi-guga/`](pi-guga/README.md) | 扩展 | 输入框上方的像素企鹅会随工具调用、等待确认和任务完成切换动作。需要支持 Kitty 图片协议的终端（如 Ghostty）。修改 `~/.pi/agent/pi-guga.json` 后用 `/reload` 生效。 |
-| `show-resources.ts` | 扩展 | `/resources` 命令——以渲染后的 markdown 表格列出所有扩展注册的 flag / command / tool / skill，在 overlay 浮层中展示，带 `customMessageBg` 底色。 |
-| `rainbow-editor.ts` | 扩展（未安装） | 给输入框里匹配到的正则加彩虹流光高亮，正则来自 `rainbow-editor.json`。为何没装见下方[为什么 rainbow-editor 没装](#为什么-rainbow-editor-没装)。 |
+<p align="center">
+  <a href="https://github.com/cooocy/pi-extensions/stargazers"><img src="https://img.shields.io/github/stars/cooocy/pi-extensions?style=flat-square&amp;logo=github&amp;color=e6a23c" alt="GitHub Stars"></a>
+  <a href="https://github.com/cooocy/pi-extensions/commits"><img src="https://img.shields.io/github/last-commit/cooocy/pi-extensions?style=flat-square&amp;logo=github&amp;color=16877c" alt="GitHub Last commit"></a>
+  <a href="https://github.com/cooocy/pi-extensions/issues"><img src="https://img.shields.io/github/issues/cooocy/pi-extensions?style=flat-square&amp;logo=github&amp;color=576bc1" alt="GitHub Open issues"></a>
+</p>
 
-## 前置要求
+<p align="center"><a href="README.md">English</a> · <strong>简体中文</strong></p>
 
-- 已安装 pi（`@earendil-works/pi-coding-agent`）。扩展使用 pi 提供的依赖，无需在仓库内安装 npm 包。
+给 [Pi](https://pi.dev) 挑一个扩展，或[安装整套扩展](#快速开始)。依赖由 Pi 提供，无需编译或运行 `npm install`。
 
-## 安装
+| 你想做什么？ | 从这里开始 |
+| --- | --- |
+| 一眼看出 Pi 在读文件、写代码，还是等你确认 | [Pi Guga](#pi-guga) |
+| 换个会话也能记住项目约定 | [Catin Memory](#catin-memory) |
+| 在 Pi 里查看 5 小时和 7 天的剩余额度 | [Codex Usage](#codex-usage) |
+| 查看已注册的工具、给提交加署名，或高亮关键词 | [更多扩展](#更多扩展) |
 
-任意位置 clone，然后运行 setup 脚本把扩展软链到 `~/.pi/agent/extensions/`：
+## 快速开始
 
-```bash
-git clone git@github.com:cooocy/pi-extensions.git ~/firelink/pi-extensions
-cd ~/firelink/pi-extensions
+先安装 [Pi](https://pi.dev)，再克隆仓库：
+
+```sh
+git clone https://github.com/cooocy/pi-extensions.git
+cd pi-extensions
+```
+
+**只试一个会话。** 任选一条命令启动 Pi，不改全局配置。已安装该扩展时不要重复加载。
+
+```sh
+pi -e ./pi-guga/index.ts
+pi -e ./pi-catin-memory/catin-memory.ts
+pi -e ./codex-usage.ts
+```
+
+**安装默认的五个扩展**需要 Bash 4 或更高版本。如果已通过 npm 安装 Catin，请先[跳过它的软链](#配置与卸载)，避免重复加载。
+
+```sh
 ./setup.sh
 ```
 
-然后在 pi 中：
+启动 Pi，或在已有会话中执行 `/reload`，再用 `/resources` 查看已加载的资源。安装脚本创建的是绝对路径软链，请保留仓库目录。
 
+## Pi Guga
+
+让 Pi 读一下这份 README，看看输入框上方的咕嘎翻开书。轮到你确认时，小企鹅也会停下来等你。
+
+| 读文件 | 搜索 | 等你确认 | 庆祝 |
+| :---: | :---: | :---: | :---: |
+| ![reading](pi-guga/art/loops/reading.svg) | ![searching](pi-guga/art/loops/searching.svg) | ![waiting](pi-guga/art/loops/waiting.svg) | ![success](pi-guga/art/loops/success.svg) |
+
+请使用支持 Kitty 图片协议的交互式终端，例如 Ghostty。咕嘎根据本地事件切换动作，不读取提示词或工具参数。完成舞表示回复正常结束，不代表测试通过。
+
+编辑 `~/.pi/agent/pi-guga.json` 可调整位置、动画速度和待机动作，执行 `/reload` 生效。[配置模板](pi-guga/config.example.json) · [动作与点击互动指南](pi-guga/README.md)
+
+## Catin Memory
+
+把项目约定告诉 Pi，下次**从同一目录**启动新会话时就能接着问。
+
+> **今天：** 记住，这个项目用 pnpm，和 CI 保持一致。
+>
+> **下次开会话：** 这个项目用哪个包管理器？为什么？
+
+只安装 Catin 无需克隆仓库：
+
+```sh
+pi install npm:@cooocy/pi-catin-memory
 ```
-/reload
-```
 
-`setup.sh` 是幂等的——重复运行只会补齐缺失或过期的软链。如果目标路径已存在真实文件或目录（例如之前的非软链安装），会在创建软链前备份为 `<name>.bak.<时间戳>`，不会破坏性覆盖。
+安装后执行 `/reload`。npm 和安装脚本二选一即可。
 
-## pi-catin-memory
+**哪些内容会发给模型？** 记忆默认以 Markdown 文件保存在本机的 `~/.pi/agent/pi-catin-memories/` 下。索引按启动目录划分，不按 Git 仓库划分。目录编码可能碰撞，不能用作安全隔离。
 
-默认安装。运行 `./setup.sh` 并在 pi 中执行 `/reload` 后，可以说「记住：这个项目的评审意见先列风险，再给建议」。下次从同一目录启动 pi 时，问「这个项目的评审意见应该怎么写？」。
+模型会收到索引（类型、名称和摘要），并可按需读取全文。请勿保存敏感信息。同名保存会整条替换。只有明确要求遗忘时才应删除，这是提示词约束，没有二次确认。删除记忆不会清除历史对话。
 
-- 模型可按需调用 `memory_save` 新增或整条替换同名记忆，用 `memory_read` 批量读取全文。只有明确要求遗忘时才应调用 `memory_delete`；这是提示词约束，删除前不会再次确认，也不会清除历史对话。
-- 每条记忆对应一个 Markdown 文件，默认保存在 `~/.pi/agent/pi-catin-memories/<编码后的启动目录>/`。存储根目录跟随 `PI_CODING_AGENT_DIR`。子目录单独存储，不向上查找 Git 根目录。路径编码可能碰撞，不能用作安全隔离。
-- 非空索引会把类型、名称和摘要发给模型，不含正文。请勿保存敏感信息。保存或删除后，索引在下一次请求时刷新；手动修改文件后可用 `/reload` 刷新。发送消息后，用 `/export` 导出会话，在系统提示词中查看 `catin_memory` 规则和非空时的 `catin_memory_index`。
+[存储、工具与隐私说明](pi-catin-memory/README.zh-CN.md)
 
-如不想启用，把 `setup.sh` 中的 `[pi-catin-memory]=symlink` 改为 `[pi-catin-memory]=skip`，重新运行脚本并执行 `/reload`。这只会移除指向本仓库的扩展软链，保留记忆文件。
+## Codex Usage
 
-## 查询 Codex 额度
+用 `/login` 登录 OpenAI Codex，再运行 [`/codex-usage`](codex-usage.ts)，查看剩余额度、重置时间和可用重置次数。
 
-安装并 `/reload` 后，在 pi 中运行 `/codex-usage`。使用前需通过 `/login` 登录 OpenAI Codex。命令从 `~/.pi/agent/auth.json` 读取现有 OAuth access token 和账户 ID，并发送到 `https://chatgpt.com/backend-api/wham/usage`；不会自动刷新凭证，过期后需重新登录。响应格式依赖该外部接口。
+**查询不会消耗重置次数。** 按 `r` 发起重置，按 `y` 确认，发送前可按 Esc 或 `n` 取消。非终端界面只支持查询。
 
-在终端浮层中，用 ↑/↓ 或 PgUp/PgDn 滚动，按 Esc、Enter 或 `q` 关闭。按 `r` 发起额度重置，按 `y` 确认发送，或在发送前按 Esc / `n` 取消。非终端界面只支持查询。
+<details>
+<summary>浮层操作、凭证与重置风险</summary>
+
+用 ↑/↓ 或 PgUp/PgDn 滚动，按 Esc、Enter 或 `q` 关闭。
+
+命令从 `~/.pi/agent/auth.json` 读取现有 OAuth access token 和账户 ID，并发送到 `https://chatgpt.com/backend-api/wham/usage`；不会自动刷新凭证，过期后需重新登录。响应格式依赖该外部接口。
 
 重置成功会消耗一次重置机会。扩展向 `https://chatgpt.com/backend-api/wham/rate-limit-reset-credits/consume` 发送 POST 请求，显示结果后重新查询额度。请求在 15 秒后超时；按 Esc 可以停止等待，但不能撤销服务端已处理的重置。如果结果不确定，请关闭浮层并重新运行 `/codex-usage`，确认当前额度和剩余重置次数后再试。
 
-## 工作原理
+</details>
 
-- `setup.sh` 由脚本顶部的一张 `INSTALL` 表驱动，把每个 repo 条目映射到一种安装方式：`symlink`（软链到 `~/.pi/agent/extensions/`）、`pi-install`（经 `pi install` 注册进 `settings.json` 的 `packages`，从而排在 pi-open-tui 之后加载）、`copy`（复制到 `~/.pi/agent/`，可用 `copy:文件名` 指定目标名称，已有配置不覆盖）、`skip`（留在 repo、不安装）。要装新扩展就加一行；要停装某个就设为 `skip`。没有对 repo 的自动扫描。
-- pi 会加载 `~/.pi/agent/extensions/` 下的独立 `.ts` 文件和目录扩展。`pi-catin-memory/package.json` 通过 `pi.extensions` 指定 `./catin-memory.ts` 为入口。
+## 更多扩展
 
-## 为什么 rainbow-editor 没装
+| 扩展 | 用法 |
+| --- | --- |
+| [Show Resources](show-resources.ts) | 用 `/resources` 浏览已注册的参数、命令、工具和技能。 |
+| [Git Trailer](git-trailer.ts) | 通过 Pi 的 Bash 工具提交时，自动追加 `Assisted-by: Pi / <modelName>`。 |
+| [Rainbow Editor](rainbow-editor.ts) | 在输入框中高亮正则匹配项。因会替换 `pi-open-tui` 的编辑器，**默认不安装**。 |
 
-`rainbow-editor.ts` 放在本 repo 里（输入框正则高亮，可配置），但 **`setup.sh` 不会安装它**，原因有二：
+## 配置与卸载
 
-1. **和 `pi-open-tui` 冲突。** 两者都用 `ctx.ui.setEditorComponent` 替换输入框编辑器——只能后加载的那个生效。`pi-open-tui` 是 npm 包，从 `settings.json` 的 `packages` 加载，排在全局 `~/.pi/agent/extensions/` 目录*之后*，所以软链的 rainbow-editor 会被覆盖、高亮完全不生效。改用 `pi install` 安装（让它排在 pi-open-tui 之后）能让高亮生效，但这回轮到它覆盖 `pi-open-tui` 的输入框——丢掉圆角边框、光标样式（`bar`/`underline`）、全屏滚轮行数。
-2. **compose 包裹也行不通。** 把 pi-open-tui 的编辑器包在 rainbow-editor 里（让两者都跑）会破坏 `Ctrl+D`（退出）、`/` 命令补全、输入框颜色：这些特性绑定在唯一的*活动*编辑器实例的回调上（`onCtrlD`、`onExtensionShortcut`、补全状态），被包裹的那个实例收不到这些回调。这是 pi 编辑器组件模型的结构性限制，不是任何一方能修的 bug。
+编辑 [setup.sh](setup.sh) 的 `INSTALL` 表，重新运行 `./setup.sh`，再执行 `/reload`。脚本只处理表中列出的条目。
 
-所以二者互斥：要么要 rainbow 的高亮（失去 open-tui 输入框特性），要么要 open-tui 的完整输入框（失去高亮）。日常用下来 open-tui 的特性更重要，于是本 repo 把 rainbow-editor 留作**独立、可选**的扩展：代码在、单独能用，但 `setup.sh` 不装它，以免默默把 open-tui 弄坏。
+- **卸载软链扩展：** 把对应的 `symlink` 改为 `skip`，例如 `[pi-catin-memory]=skip`。脚本只移除指向当前仓库的对应软链，保留记忆文件和已复制的配置。
+- **移动仓库：** 重新运行脚本，刷新 `~/.pi/agent/extensions/` 下的软链。脚本会替换目标不符的软链，把同名真实文件或目录备份为 `<name>.bak.<时间戳>`，不会覆盖已有的咕嘎配置。
 
-想手动试一下（会失去 open-tui 输入框特性）：
+<details>
+<summary>为什么默认不安装 Rainbow Editor？如何试用？</summary>
 
-```bash
-pi install ~/firelink/pi-extensions/rainbow-editor.ts   # 排在 pi-open-tui 之后加载
-# 配置（可选，默认 ["ultrathink"]）：
-cp ~/firelink/pi-extensions/rainbow-editor.json ~/.pi/agent/
-/reload   # 在 pi 里
+Pi 同时只能有一个活动编辑器。后加载 Rainbow Editor 会失去 `pi-open-tui` 的圆角边框、光标样式和滚动设置；先加载则看不到高亮。嵌套两个编辑器会破坏 Ctrl+D、命令补全和输入颜色。
+
+在仓库根目录运行以下命令，再在 Pi 里执行 `/reload`：
+
+```sh
+pi install "$PWD/rainbow-editor.ts"
 ```
 
-事后卸载：`pi uninstall ~/firelink/pi-extensions/rainbow-editor.ts`（如果拷过配置，删掉 `~/.pi/agent/rainbow-editor.json`）。
+默认匹配 `ultrathink`。如需自定义，将 [rainbow-editor.json](rainbow-editor.json) 复制到 `~/.pi/agent/`。卸载时在同一目录运行 `pi remove "$PWD/rainbow-editor.ts"`，如曾复制配置，可一并移除。
 
-## 注意
-
-- 软链是绝对路径，移动 repo 后重新跑 `./setup.sh` 即可刷新。
+</details>

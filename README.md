@@ -1,83 +1,131 @@
-# pi-extensions
+<p align="center">
+  <img src="pi-guga/art/loops/coding.svg" width="112" alt="Guga coding">
+  <img src="pi-catin-memory/assets/catin.svg" width="130" alt="Catin hugging a notebook">
+</p>
 
-Personal [pi](https://github.com/earendil-works/pi-coding-agent) agent extensions. `setup.sh` installs the entries according to its `INSTALL` table — mostly symlinks into `~/.pi/agent/extensions/` — and pi auto-loads them on startup (or after `/reload`).
+<h1 align="center">Pi Extensions</h1>
 
-## Contents
+<p align="center">A penguin to code with, a cat that remembers, and your Codex limits at a glance.</p>
 
-| Entry | Kind | What it does | [中文](README.zh-CN.md) |
-| --- | --- | --- | --- |
-| `codex-usage.ts` | extension | `/codex-usage` command — shows remaining Codex subscription quota for the 5-hour and 7-day windows, reset times, and available reset credits in a scrollable overlay, with an option to spend a credit to reset quota. |
-| `git-trailer.ts` | extension | Appends `Assisted-by: Pi / <modelName>` to `git commit` messages by intercepting `bash` tool calls via a `tool_call` hook. |
-| [`pi-catin-memory/`](#pi-catin-memory) | extension | Stores cross-session Markdown memories per working directory. Supports batch reads, full replacements and deletion by name. |
-| [`pi-guga/`](pi-guga/README.md) | extension | A pixel penguin above the editor reacts to tool calls, prompts and task completion. Requires Kitty graphics (e.g. Ghostty). Edit `~/.pi/agent/pi-guga.json` and run `/reload` to apply changes. |
-| `show-resources.ts` | extension | `/resources` command — lists every extension's registered flag / command / tool / skill as a rendered markdown table in an overlay panel (with `customMessageBg` background). |
-| `rainbow-editor.ts` | extension (not installed) | Highlights regex matches typed into the input editor with an animated rainbow shine. Patterns come from `rainbow-editor.json`. See [Why rainbow-editor is not installed](#why-rainbow-editor-is-not-installed) below. |
+<p align="center">
+  <a href="https://github.com/cooocy/pi-extensions/stargazers"><img src="https://img.shields.io/github/stars/cooocy/pi-extensions?style=flat-square&amp;logo=github&amp;color=e6a23c" alt="GitHub Stars"></a>
+  <a href="https://github.com/cooocy/pi-extensions/commits"><img src="https://img.shields.io/github/last-commit/cooocy/pi-extensions?style=flat-square&amp;logo=github&amp;color=16877c" alt="GitHub Last commit"></a>
+  <a href="https://github.com/cooocy/pi-extensions/issues"><img src="https://img.shields.io/github/issues/cooocy/pi-extensions?style=flat-square&amp;logo=github&amp;color=576bc1" alt="GitHub Open issues"></a>
+</p>
 
-## Requirements
+<p align="center"><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
 
-- Install pi (`@earendil-works/pi-coding-agent`). It provides the extension dependencies, so no npm install is needed in this repo.
+Pick one extension for [Pi](https://pi.dev) or [install the collection](#quick-start). Pi supplies the dependencies. No build or `npm install` needed.
 
-## Setup
+| I want to… | Start here |
+| --- | --- |
+| See when Pi is reading, coding, or waiting for me | [Pi Guga](#pi-guga) |
+| Keep project decisions across sessions | [Catin Memory](#catin-memory) |
+| Check my 5-hour and 7-day limits without leaving Pi | [Codex Usage](#codex-usage) |
+| List registered tools, credit Pi in commits, or highlight keywords | [More extensions](#more-extensions) |
 
-Clone anywhere, then run the setup script to symlink the extensions into `~/.pi/agent/extensions/`:
+## Quick start
 
-```bash
-git clone git@github.com:cooocy/pi-extensions.git ~/firelink/pi-extensions
-cd ~/firelink/pi-extensions
+With [Pi](https://pi.dev) installed, clone the repo:
+
+```sh
+git clone https://github.com/cooocy/pi-extensions.git
+cd pi-extensions
+```
+
+**Try one for a single session.** Pick one command below. It won't change your global configuration. Skip this step if the extension is already installed.
+
+```sh
+pi -e ./pi-guga/index.ts
+pi -e ./pi-catin-memory/catin-memory.ts
+pi -e ./codex-usage.ts
+```
+
+**Install all five default extensions** with Bash 4 or newer. Already installed Catin via npm? [Skip its symlink](#configuration-and-removal) first to avoid loading it twice.
+
+```sh
 ./setup.sh
 ```
 
-Then in pi:
+Start Pi or run `/reload` in an open session. Try `/resources` to see what Pi loaded. Keep the checkout in place: the installer creates absolute symlinks.
 
+## Pi Guga
+
+Ask Pi to read this README. Watch Guga open a book above the editor. When Pi needs your input, the penguin waits too.
+
+| Reading | Searching | Waiting | Celebrating |
+| :---: | :---: | :---: | :---: |
+| ![reading](pi-guga/art/loops/reading.svg) | ![searching](pi-guga/art/loops/searching.svg) | ![waiting](pi-guga/art/loops/waiting.svg) | ![success](pi-guga/art/loops/success.svg) |
+
+Use an interactive terminal with Kitty graphics support, such as Ghostty. Guga reacts to local events without reading prompts or tool arguments. A dance marks a normal end to a reply, not a passing test.
+
+Adjust position, animation speed, and idle behavior in `~/.pi/agent/pi-guga.json`, then run `/reload`. [Configuration template](pi-guga/config.example.json) · [Guga guide (Chinese)](pi-guga/README.md)
+
+## Catin Memory
+
+Tell Pi a project convention once. Start a new session **in the same directory** and ask about it.
+
+> **Today:** Remember that we use pnpm in this project to match CI.
+>
+> **Next session:** Which package manager should I use here, and why?
+
+To install just Catin without cloning this repo:
+
+```sh
+pi install npm:@cooocy/pi-catin-memory
 ```
-/reload
-```
 
-`setup.sh` is idempotent — re-running it only fixes missing or stale links. If a real file or directory already exists at a target path (e.g. a previous non-symlinked install), it is backed up to `<name>.bak.<timestamp>` before the symlink is created, so nothing is overwritten destructively.
+Run `/reload` after installation. Use either npm or the setup script, not both.
 
-## pi-catin-memory
+**What stays local?** Memories are Markdown files under `~/.pi/agent/pi-catin-memories/` by default. Each working directory has its own index, not one per Git repo. Encoded paths can collide, so this is not a security boundary.
 
-Installed by default. After `./setup.sh` and `/reload`, try “Remember that reviews for this project should list risks before recommendations.” Start a new pi session in the same directory and ask “How should I structure reviews for this project?”
+The model receives the index (types, names, and descriptions) and can read full entries on demand. Don't store secrets. Saving under the same name replaces the entire entry. The prompt limits deletion to explicit requests, but there's no confirmation dialog. Deleting a memory doesn't erase chat history.
 
-- The model can use `memory_save` to create or fully replace a named memory and `memory_read` to retrieve several in full. The prompt instructs the model to use `memory_delete` only when explicitly asked to forget something. There is no confirmation dialog, and deletion does not erase chat history.
-- Each memory is a Markdown file under `~/.pi/agent/pi-catin-memories/<encoded-working-directory>/` by default. Storage follows `PI_CODING_AGENT_DIR`. Subdirectories have their own memories; pi does not look up the Git root. Encoded paths can collide, so this is not a security boundary.
-- A nonempty index sends types, names and descriptions to the model, not bodies. Do not store sensitive information. Saves and deletes refresh the index on the next request. Use `/reload` after manual edits. After sending a message, use `/export` to inspect `catin_memory` and, when present, `catin_memory_index` in the exported system prompt.
+[Storage, tools, and privacy](pi-catin-memory/README.md)
 
-To opt out, change `[pi-catin-memory]=symlink` to `[pi-catin-memory]=skip` in `setup.sh`, rerun the script and use `/reload`. This removes only the extension symlink pointing to this repo and keeps your memory files.
+## Codex Usage
 
-## Codex usage
+Sign in to OpenAI Codex with `/login`, then run [`/codex-usage`](codex-usage.ts) to see remaining quota, reset times, and reset credits for your account.
 
-After setup and `/reload`, run `/codex-usage` in pi. Sign in to OpenAI Codex via `/login` first. The command reads the existing OAuth access token and account ID from `~/.pi/agent/auth.json` and sends them to `https://chatgpt.com/backend-api/wham/usage`; it does not refresh credentials automatically. If they expire, sign in again. The response format depends on this external endpoint.
+**Checking usage doesn't spend a credit.** Press `r` to request a reset and `y` to confirm. Cancel with Esc or `n` before sending. Outside the terminal UI, the command only reports usage.
 
-In the terminal overlay, use ↑/↓ or PgUp/PgDn to scroll, and Esc, Enter, or `q` to close. Press `r` to request a quota reset, then `y` to confirm or Esc/`n` to cancel before sending. Outside the terminal UI, the command only reports usage.
+<details>
+<summary>Navigation, credentials, and reset safety</summary>
+
+Scroll with ↑/↓ or PgUp/PgDn. Close with Esc, Enter, or `q`.
+
+The command reads the existing OAuth access token and account ID from `~/.pi/agent/auth.json` and sends them to `https://chatgpt.com/backend-api/wham/usage`; it does not refresh credentials automatically. If they expire, sign in again. The response format depends on this external endpoint.
 
 A successful reset spends one reset credit. The extension posts to `https://chatgpt.com/backend-api/wham/rate-limit-reset-credits/consume`, shows the result, and queries usage again. Requests time out after 15 seconds. Esc can stop waiting for a request, but it cannot undo a reset the server has already processed. If the outcome is unclear, close and reopen `/codex-usage` to check the current quota and credits before retrying.
 
-## How it works
+</details>
 
-- `setup.sh` is driven by a single `INSTALL` table at the top of the script that maps each repo entry to an install method: `symlink` (link into `~/.pi/agent/extensions/`), `pi-install` (register via `pi install` so it loads after `pi-open-tui`), `copy` (copy into `~/.pi/agent/`, optionally `copy:filename` to rename without overwriting existing settings), or `skip` (kept in repo, not installed). To install a new extension, add a row; to stop installing one, set it to `skip`. There is no auto-scan of the repo.
-- pi loads standalone `.ts` files and extension directories under `~/.pi/agent/extensions/`. The `pi.extensions` field in `pi-catin-memory/package.json` points to `./catin-memory.ts`.
+## More extensions
 
-## Why rainbow-editor is not installed
+| Extension | What it does |
+| --- | --- |
+| [Show Resources](show-resources.ts) | Run `/resources` to browse registered flags, commands, tools, and skills. |
+| [Git Trailer](git-trailer.ts) | Adds `Assisted-by: Pi / <modelName>` to commits made through Pi's Bash tool. |
+| [Rainbow Editor](rainbow-editor.ts) | Highlights regex matches in the input editor. **Opt-in** because it replaces the editor used by `pi-open-tui`. |
 
-`rainbow-editor.ts` ships in this repo (configurable regex highlighter for the input editor) but **`setup.sh` does not install it**, for two reasons:
+## Configuration and removal
 
-1. **It conflicts with `pi-open-tui`.** Both replace the input editor via `ctx.ui.setEditorComponent` — only the last-loaded one wins. `pi-open-tui` (an npm package) loads from `settings.json` `packages`, *after* the global `~/.pi/agent/extensions/` dir, so a symlinked rainbow-editor gets overwritten and never highlights. Installing rainbow-editor via `pi install` (so it lands after `pi-open-tui`) makes highlighting work, but then it overwrites `pi-open-tui`'s input box — losing its rounded border, cursor styles (`bar`/`underline`), and fullscreen wheel lines.
-2. **Composing them doesn't work.** Wrapping `pi-open-tui`'s editor inside rainbow-editor (so both keep running) breaks `Ctrl+D` (exit), `/`-command autocomplete, and input colors: those features are bound to the single *active* editor instance's callbacks (`onCtrlD`, `onExtensionShortcut`, autocomplete state), which the wrapped instance doesn't receive. This is a structural limitation of pi's editor-component model, not a fixable bug in either extension.
+Edit the `INSTALL` table in [setup.sh](setup.sh), rerun `./setup.sh`, then use `/reload`. The script only processes listed entries.
 
-So the choices are mutually exclusive: either rainbow-editor's highlight (no open-tui input box), or open-tui's full input box (no highlight). Since open-tui's features matter more day-to-day, the repo keeps rainbow-editor as a **standalone, opt-in** extension: it's here and works on its own, but `setup.sh` leaves it uninstalled to avoid silently breaking open-tui.
+- **Remove a linked extension:** change its value from `symlink` to `skip`, for example `[pi-catin-memory]=skip`. This removes only a link pointing to this checkout. Memory files and copied settings stay in place.
+- **Move the checkout:** rerun setup to refresh links in `~/.pi/agent/extensions/`. Setup replaces mismatched symlinks and backs up real files or directories as `<name>.bak.<timestamp>`. It never overwrites an existing Guga config.
 
-To try it manually (you'll lose open-tui's input-box extras):
+<details>
+<summary>Why Rainbow Editor is optional and how to try it</summary>
 
-```bash
-pi install ~/firelink/pi-extensions/rainbow-editor.ts   # loads after pi-open-tui
-# config (optional, defaults to ["ultrathink"]):
-cp ~/firelink/pi-extensions/rainbow-editor.json ~/.pi/agent/
-/reload   # in pi
+Pi uses one active editor. Loading Rainbow Editor last replaces the rounded borders, cursor styles, and scrolling behavior of `pi-open-tui`. Loading it first hides the highlights. Wrapping the editors breaks Ctrl+D, command completion, and input colors.
+
+From the repo root, run the following, then use `/reload` in Pi:
+
+```sh
+pi install "$PWD/rainbow-editor.ts"
 ```
 
-To remove it later: `pi uninstall ~/firelink/pi-extensions/rainbow-editor.ts` (and delete `~/.pi/agent/rainbow-editor.json` if you copied it).
+The default pattern is `ultrathink`. To customize it, copy [rainbow-editor.json](rainbow-editor.json) to `~/.pi/agent/`. To uninstall, run `pi remove "$PWD/rainbow-editor.ts"` from the same directory and remove the optional config if you copied it.
 
-## Notes
-
-- Symlinks are absolute, so if you move the repo, re-run `./setup.sh` to refresh them.
+</details>
